@@ -1,0 +1,1 @@
+{"model": "gemini-3.5-flash-lite", "purpose": "Risk sweep Vega_Offer_2_Tarang_Electro.xlsx", "text": "{\n  \"risks\": []\n}", "usage": {"in": 1134, "out": 10, "thinking": 0}}

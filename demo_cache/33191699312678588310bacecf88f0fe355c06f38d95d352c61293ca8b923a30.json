@@ -1,0 +1,1 @@
+{"model": "gemini-3.5-flash-lite", "purpose": "Risk sweep Bid_A_Northgate_Electrical_Supply.pdf", "text": "{\n  \"risks\": []\n}", "usage": {"in": 1161, "out": 10, "thinking": 0}}
