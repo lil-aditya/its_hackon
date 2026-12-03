@@ -1,0 +1,6 @@
+# Normalize text files; never rewrite line endings inside documents or images
+* text=auto
+*.pdf binary
+*.xlsx binary
+*.docx binary
+*.png binary
