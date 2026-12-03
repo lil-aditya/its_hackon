@@ -1,0 +1,172 @@
+[
+  {
+    "name": "Project Alpha: 480 V switchgear, 5 bids + RFQ (dev set)",
+    "rows": [
+      [
+        "Base bid exact",
+        5,
+        5
+      ],
+      [
+        "Leveled total exact",
+        5,
+        5
+      ],
+      [
+        "Scope gaps and conditions found",
+        10,
+        10
+      ],
+      [
+        "Coverage matrix cells correct",
+        60,
+        60
+      ],
+      [
+        "Risk flags raised",
+        10,
+        10
+      ],
+      [
+        "Bids with no false critical alarm",
+        3,
+        3
+      ],
+      [
+        "Recommended the right vendor",
+        1,
+        1
+      ],
+      [
+        "Human review flag as expected",
+        1,
+        1
+      ],
+      [
+        "Citations verified in source",
+        175,
+        175
+      ],
+      [
+        "Extracted numbers verified in source",
+        72,
+        75
+      ]
+    ],
+    "misses": []
+  },
+  {
+    "name": "Project Vega: 11 kV HT panels, 3 INR offers, no RFQ (held-out set)",
+    "rows": [
+      [
+        "Base bid exact",
+        3,
+        3
+      ],
+      [
+        "Scope gaps and conditions found",
+        3,
+        3
+      ],
+      [
+        "Risk flags raised",
+        2,
+        2
+      ],
+      [
+        "Bids with no false critical alarm",
+        1,
+        1
+      ],
+      [
+        "Recommended the right vendor",
+        1,
+        1
+      ],
+      [
+        "Citations verified in source",
+        68,
+        68
+      ],
+      [
+        "Extracted numbers verified in source",
+        23,
+        23
+      ]
+    ],
+    "misses": []
+  },
+  {
+    "name": "Spec 26 23 00 vs Summit Ridge SYN-SRX (8 deviations)",
+    "rows": [
+      [
+        "Requirement verdicts correct",
+        17,
+        17
+      ],
+      [
+        "Review action correct",
+        1,
+        1
+      ],
+      [
+        "Citations verified in source",
+        49,
+        49
+      ]
+    ],
+    "misses": []
+  },
+  {
+    "name": "Spec 26 23 00 vs Northgate SYN-NG4000 (1 deviation)",
+    "rows": [
+      [
+        "Requirement verdicts correct",
+        11,
+        11
+      ],
+      [
+        "Review action correct",
+        1,
+        1
+      ],
+      [
+        "Citations verified in source",
+        49,
+        49
+      ]
+    ],
+    "misses": []
+  },
+  {
+    "name": "Project Alpha: schedule + 7 POs + 4 vendor updates",
+    "rows": [
+      [
+        "Risk level correct",
+        7,
+        7
+      ],
+      [
+        "Linked to the right activity",
+        7,
+        7
+      ],
+      [
+        "Project delay (days) exact",
+        2,
+        2
+      ],
+      [
+        "Projected completion exact",
+        1,
+        1
+      ],
+      [
+        "Vendor-update citations verified",
+        6,
+        6
+      ]
+    ],
+    "misses": []
+  }
+]
