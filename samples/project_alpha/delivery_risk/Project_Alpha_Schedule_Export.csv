@@ -1,0 +1,20 @@
+Activity ID,Activity Name,Original Duration (cd),Start,Finish,Predecessors,Equipment Tags
+A1000,Notice to proceed,0,2027-01-11,2027-01-11,,
+A1100,Electrical rooms ready for equipment,266,2027-01-11,2027-10-04,A1000,
+A1150,Generator yard and transformer pads complete,252,2027-01-11,2027-09-20,A1000,
+A1200,Mechanical yard and roof steel ready,259,2027-01-11,2027-09-27,A1000,
+A2000,Set switchgear lineups,14,2027-10-04,2027-10-18,A1100,SWGR-1A;SWGR-1B;SWGR-2A;SWGR-2B
+A2050,"Install 480 V busway, switchgear to UPS rooms",10,2027-10-18,2027-10-28,A2000,
+A2100,Terminate and test switchgear,21,2027-10-18,2027-11-08,A2000,SWGR-1A;SWGR-1B;SWGR-2A;SWGR-2B
+A3000,Set standby generators,10,2027-09-20,2027-09-30,A1150,GEN-1;GEN-2;GEN-3;GEN-4
+A3100,Generator start-up and load bank testing,14,2027-11-08,2027-11-22,A3000;A2100,GEN-1;GEN-2;GEN-3;GEN-4
+A4000,Set UPS modules,10,2027-10-04,2027-10-14,A1100,UPS-1A;UPS-1B;UPS-2A;UPS-2B
+A4100,UPS start-up,7,2027-11-08,2027-11-15,A4000;A2100;A2050,UPS-1A;UPS-1B;UPS-2A;UPS-2B
+A5000,Set utility transformers,7,2027-09-20,2027-09-27,A1150,XFMR-T1;XFMR-T2
+A5100,"Utility energization, permanent power",14,2027-11-08,2027-11-22,A5000;A2100,XFMR-T1;XFMR-T2
+A6000,Set chillers,10,2027-09-27,2027-10-07,A1200,CH-1;CH-2;CH-3;CH-4
+A6100,Install CRAH units,21,2027-10-04,2027-10-25,A1100,
+A6200,Mechanical start-up,14,2027-11-22,2027-12-06,A6000;A6100;A5100,
+A7000,Level 3 functional testing,21,2027-12-06,2027-12-27,A3100;A4100;A6200,
+A7100,Level 5 integrated systems testing,14,2027-12-27,2028-01-10,A7000,
+A7200,Substantial completion,0,2028-01-10,2028-01-10,A7100,
