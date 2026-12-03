@@ -1,0 +1,8 @@
+From: Coldbrook Transformer Works (fictional)
+Date: 2027-06-11
+Subject: PO-2303 - test result on unit T2
+
+Unit XFMR-T1 passed all factory tests and is ready to ship.
+
+Unit XFMR-T2 failed its lightning impulse test on 2027-06-07. The winding will be inspected and repaired, then the full test
+sequence repeated. Our current estimate is that T2 ships 2027-10-18 and arrives at site 2027-10-25. We will confirm after teardown.
