@@ -1,0 +1,137 @@
+{
+  "_note": "Answer keys written by hand from the synthetic documents in samples/. 'any of' lists accept defensible alternatives.",
+  "bid_leveling": [
+    {
+      "name": "Project Alpha: 480 V switchgear, 5 bids + RFQ (dev set)",
+      "scope": "samples/project_alpha/switchgear_bids/RFQ-ALPHA-262300_480V_Switchgear.pdf",
+      "bids": [
+        "samples/project_alpha/switchgear_bids/Bid_A_Northgate_Electrical_Supply.pdf",
+        "samples/project_alpha/switchgear_bids/Bid_B_Ridgeline_Switchgear.pdf",
+        "samples/project_alpha/switchgear_bids/Bid_C_Castellan_Power_Products.pdf",
+        "samples/project_alpha/switchgear_bids/Bid_D_Brightwater_Electric_BidForm.xlsx",
+        "samples/project_alpha/switchgear_bids/Bid_E_Summit_Ridge_Power.docx"
+      ],
+      "default_status": ["included", "included_with_conditions"],
+      "expected": [
+        {"match": "Northgate", "base_bid": 4862500, "leveled_total": 4881000, "no_critical": true,
+         "gaps": [{"scope_id": "S-08", "status": ["alternate"]}],
+         "flags": []},
+        {"match": "Ridgeline", "base_bid": 4615000, "leveled_total": 4855500,
+         "gaps": [{"scope_id": "S-05", "status": ["excluded"]}, {"scope_id": "S-06", "status": ["excluded"]},
+                  {"scope_id": "S-07", "status": ["excluded"]}, {"scope_id": "S-10", "status": ["not_addressed", "excluded"]}],
+         "flags": [{"name": "uncapped escalation", "category": ["escalation"], "severity": ["critical"]},
+                   {"name": "30-day validity", "category": ["validity"]},
+                   {"name": "lead time may miss ROS", "category": ["lead_time"], "severity": ["major", "critical"]}]},
+        {"match": "Castellan", "base_bid": 4780000, "leveled_total": 4831000, "no_critical": true,
+         "gaps": [{"scope_id": "S-08", "status": ["excluded"]}, {"scope_id": "S-11", "status": ["included_with_conditions"]}],
+         "flags": [{"name": "line items do not add up", "category": ["arithmetic"]},
+                   {"name": "60-day validity", "category": ["validity"]},
+                   {"name": "lead time from approved drawings, no float", "category": ["lead_time"]}]},
+        {"match": "Brightwater", "base_bid": 4935000, "leveled_total": 4935000,
+         "gaps": [],
+         "flags": [{"name": "lead time misses ROS", "category": ["lead_time"], "severity": ["critical"]}]},
+        {"match": "Summit", "base_bid": 4698000, "leveled_total": 4769000, "no_critical": true,
+         "gaps": [{"scope_id": "S-10", "status": ["excluded"]}, {"scope_id": "S-03", "status": ["included_with_conditions"]},
+                  {"scope_id": "S-12", "status": ["included_with_conditions", "excluded"]}],
+         "flags": [{"name": "12-month warranty", "category": ["warranty"], "keywords": ["warranty"]},
+                   {"name": "25% deposit", "category": ["deposit", "payment"], "keywords": ["deposit"]},
+                   {"name": "Modbus RTU not TCP", "keywords": ["modbus", "rtu"]}]}
+      ],
+      "recommended": "Summit",
+      "human_review": true
+    },
+    {
+      "name": "Project Vega: 11 kV HT panels, 3 INR offers, no RFQ (held-out set)",
+      "scope": null,
+      "bids": [
+        "samples/project_vega/ht_panel_bids/Vega_Offer_1_Vayu_Switchgear.pdf",
+        "samples/project_vega/ht_panel_bids/Vega_Offer_2_Tarang_Electro.xlsx",
+        "samples/project_vega/ht_panel_bids/Vega_Offer_3_Meghdoot_Power.docx"
+      ],
+      "expected": [
+        {"match": "Vayu", "base_bid": 26450000,
+         "gaps": [{"keywords": ["freight", "transit"], "status": ["excluded", "not_addressed"]}],
+         "flags": [{"name": "IEEMA PVC without ceiling", "category": ["escalation"], "severity": ["critical", "major"], "keywords": ["ieema", "price variation"]},
+                   {"name": "30% advance", "category": ["payment", "deposit"], "keywords": ["advance"]}]},
+        {"match": "Tarang", "base_bid": 26070000,
+         "gaps": [{"keywords": ["spare"], "status": ["excluded", "not_addressed"]}],
+         "flags": []},
+        {"match": "Meghdoot", "base_bid": 28040000, "no_critical": true,
+         "gaps": [{"keywords": ["termination"], "status": ["excluded", "not_addressed"]}],
+         "flags": []}
+      ],
+      "recommended": "Tarang",
+      "human_review": null
+    }
+  ],
+  "compliance": [
+    {
+      "name": "Spec 26 23 00 vs Summit Ridge SYN-SRX (8 deviations)",
+      "spec": "samples/project_alpha/spec_compliance/Spec_26_23_00_LV_Switchgear.pdf",
+      "submittals": ["samples/project_alpha/spec_compliance/Submittal_E_Summit_Ridge_SYN-SRX.pdf"],
+      "review_action": ["revise_and_resubmit", "rejected"],
+      "expected": [
+        {"keywords": ["4000"], "status": ["complies"]},
+        {"keywords": ["100 ka"], "status": ["complies"]},
+        {"keywords": ["85"], "status": ["complies"]},
+        {"keywords": ["silver"], "status": ["deviates"]},
+        {"keywords": ["arc"], "status": ["missing", "deviates"]},
+        {"keywords": ["depth"], "status": ["deviates"]},
+        {"keywords": ["infrared"], "status": ["complies"]},
+        {"keywords": ["electrically operated"], "status": ["deviates", "missing"]},
+        {"keywords": ["0.2"], "status": ["deviates"]},
+        {"keywords": ["modbus"], "status": ["deviates"]},
+        {"keywords": ["200 ka"], "status": ["deviates"]},
+        {"keywords": ["ibc"], "status": ["deviates", "needs_review"]},
+        {"keywords": ["iso 9001"], "status": ["complies"]},
+        {"keywords": ["warranty"], "status": ["deviates"]},
+        {"keywords": ["lsig"], "status": ["complies"]},
+        {"keywords": ["ul 1558"], "status": ["complies"]},
+        {"keywords": ["neta"], "status": ["not_applicable", "missing"]}
+      ]
+    },
+    {
+      "name": "Spec 26 23 00 vs Northgate SYN-NG4000 (1 deviation)",
+      "spec": "samples/project_alpha/spec_compliance/Spec_26_23_00_LV_Switchgear.pdf",
+      "submittals": ["samples/project_alpha/spec_compliance/Submittal_A_Northgate_SYN-NG4000.pdf"],
+      "review_action": ["make_corrections_noted"],
+      "expected": [
+        {"keywords": ["infrared"], "status": ["missing", "deviates"]},
+        {"keywords": ["silver"], "status": ["complies"]},
+        {"keywords": ["arc"], "status": ["complies"]},
+        {"keywords": ["depth"], "status": ["complies"]},
+        {"keywords": ["85"], "status": ["complies"]},
+        {"keywords": ["0.2"], "status": ["complies"]},
+        {"keywords": ["modbus"], "status": ["complies"]},
+        {"keywords": ["200 ka"], "status": ["complies"]},
+        {"keywords": ["ibc"], "status": ["complies"]},
+        {"keywords": ["warranty"], "status": ["complies"]},
+        {"keywords": ["electrically operated"], "status": ["complies"]}
+      ]
+    }
+  ],
+  "delivery_risk": [
+    {
+      "name": "Project Alpha: schedule + 7 POs + 4 vendor updates",
+      "schedule": "samples/project_alpha/delivery_risk/Project_Alpha_Schedule_Export.csv",
+      "pos": "samples/project_alpha/delivery_risk/Project_Alpha_Open_POs.xlsx",
+      "updates": [
+        "samples/project_alpha/delivery_risk/vendor_updates/2027-06-09_Ironwood_Gensets_update.txt",
+        "samples/project_alpha/delivery_risk/vendor_updates/2027-06-11_Coldbrook_Transformer_update.txt",
+        "samples/project_alpha/delivery_risk/vendor_updates/2027-06-12_Polar_Ridge_Chillers_update.txt",
+        "samples/project_alpha/delivery_risk/vendor_updates/2027-06-14_Brightline_UPS_update.txt"
+      ],
+      "as_of": "2027-06-15",
+      "projected_finish_p50": "2028-01-17",
+      "expected": [
+        {"po": "PO-2302", "risk_level": "critical", "delay_p50": 7, "activity": "A3000"},
+        {"po": "PO-2303", "risk_level": "high", "delay_p50": 0, "float_days": 7, "activity": "A5000"},
+        {"po": "PO-2305", "risk_level": "medium", "float_days": 21, "activity": "A6000"},
+        {"po": "PO-2304", "risk_level": "low", "activity": "A4000"},
+        {"po": "PO-2301", "risk_level": "low", "activity": "A2000"},
+        {"po": "PO-2306", "risk_level": "low", "activity": "A6100"},
+        {"po": "PO-2307", "risk_level": "low", "activity": "A2050"}
+      ]
+    }
+  ]
+}
