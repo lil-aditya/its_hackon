@@ -2,7 +2,7 @@
 
 **Verified procurement specialists for construction.** Plumbline reads the messy documents a procurement team works from: bids in PDF, Excel and Word, spec sections, product data, schedule exports, PO logs and vendor emails. It returns structured answers that Amber (or any MCP client) can act on. Every fact links back to the exact page, row or paragraph it came from. Code checks that link before the answer leaves the server.
 
-Kaya AI Grand Challenge, **Track 03: Vertical Agents**. Students division.
+**Track 03: Vertical Agents**. Students division.
 
 | Specialist | Question it answers | What it returns |
 |---|---|---|
