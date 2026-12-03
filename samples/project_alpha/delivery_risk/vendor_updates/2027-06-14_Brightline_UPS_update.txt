@@ -1,0 +1,6 @@
+From: Brightline Power Conversion (fictional)
+Date: 2027-06-14
+Subject: PO-2304 status
+
+Project Alpha UPS modules UPS-1A, UPS-1B, UPS-2A and UPS-2B are on schedule. Factory witness test is booked for 2027-08-30 and
+delivery to site remains 2027-09-24.
