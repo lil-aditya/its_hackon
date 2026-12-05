@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from mcp.server.mcpserver import MCPServer
 
 from .documents import load_document
-from .schemas import BidLevelingReport, ComplianceReport, DeliveryRiskReport
+from .schemas import BidLevelingReport, ComplianceReport, DeliveryRiskReport, PackageCheckReport
 
 INSTRUCTIONS = """Plumbline: procurement specialists for construction. Each tool reads the documents you pass,
 returns structured JSON where every fact carries a citation (file + page/row + verbatim quote, verified by code),
@@ -101,6 +101,32 @@ async def assess_delivery_risk(
     from .specialists.delivery_risk import assess_delivery_risk as run
 
     return await run(_src(schedule_file), _src(po_file), [_src(f) for f in (update_files or [])], as_of=as_of, project=project)
+
+
+@mcp.tool(
+    title="Cross-check a package",
+    description=(
+        "Read the three specialists' reports together for one package and find what none of them sees alone: bid lines "
+        "priced as included whose product data deviates from the spec (hidden gaps), open bid conditions the submittal "
+        "confirms, spec deviations the bid never mentioned, and a resubmittal that will eat the PO's schedule float. Also "
+        "stress-tests the award against the gap prices leveling had to estimate. Pure code, no model calls: pass the JSON "
+        "returned by level_bids, check_submittal (one or more, e.g. the recommended vendor and a runner-up) and "
+        "assess_delivery_risk."
+    ),
+    structured_output=True,
+)
+def check_package(
+    bid_report: dict,
+    submittal_reports: list[dict] | None = None,
+    delivery_report: dict | None = None,
+) -> PackageCheckReport:
+    from .specialists.package_check import check_package as run
+
+    return run(
+        BidLevelingReport.model_validate(bid_report),
+        [ComplianceReport.model_validate(s) for s in (submittal_reports or [])],
+        DeliveryRiskReport.model_validate(delivery_report) if delivery_report else None,
+    )
 
 
 class SourceText(BaseModel):
