@@ -387,7 +387,7 @@ async def level_bids(
     await _narrate(rec, bids, scope, currency, llm, tracker)
     tracker.log(f"Recommendation: {rec.recommended_vendor or 'none'} (confidence {rec.confidence:.2f}, human review {'required' if rec.human_review.required else 'not required'})")
 
-    return BidLevelingReport(
+    report = BidLevelingReport(
         package=package,
         currency=currency,
         required_on_site=ros,
@@ -397,6 +397,13 @@ async def level_bids(
         recommendation=rec,
         run=tracker.run_info([d.info() for d in docs]),
     )
+    # 8. stress test (code only): does the award survive the numbers we had to estimate?
+    from .award_stress import stress_test
+
+    report.stress_test = stress_test(report)
+    tracker.log(f"Stress test: {report.stress_test.verdict}")
+    report.run.steps = list(tracker.steps)
+    return report
 
 
 # --------------------------------------------------------------------------- building blocks
