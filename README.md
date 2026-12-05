@@ -139,7 +139,7 @@ uv run uvicorn plumbline.api:app --port 8000
 **Command line** (writes the JSON report):
 
 ```bash
-uv run plumbline demo                                   # all three specialists on the bundled sample
+uv run plumbline demo                                   # all three specialists + the package check on the bundled sample
 uv run plumbline level-bids samples/project_alpha/switchgear_bids/Bid_*.* \
     --scope samples/project_alpha/switchgear_bids/RFQ-ALPHA-262300_480V_Switchgear.pdf -o runs/bids.json
 uv run plumbline check-submittal --spec SPEC.pdf --submittal PRODUCT_DATA.pdf -o runs/review.json
@@ -155,7 +155,12 @@ uv sync --extra dev && uv run pytest
 
 ## Use it from Amber (MCP)
 
-Plumbline is an MCP server with four tools: `level_bids`, `check_submittal`, `assess_delivery_risk` and `read_source`. `read_source` lets the calling agent open any cited locator and read it for itself. Each tool takes file paths, or inline documents as `{name, content_base64}`. Each returns JSON that matches a published output schema.
+Plumbline is an MCP server with five tools:
+- `level_bids`, `check_submittal` and `assess_delivery_risk` each take file paths, or inline documents as `{name, content_base64}`.
+- `check_package` takes the JSON those three return and cross-checks them, so Amber can chain the specialists and then ask what the reports say together.
+- `read_source` lets the calling agent open any cited locator and read it for itself.
+
+Each tool returns JSON that matches a published output schema.
 
 **stdio** (Claude Desktop, Cursor, most MCP clients):
 
@@ -196,7 +201,7 @@ All three specialists use the same building blocks from [`plumbline/schemas.py`]
          "est_cost_usd": 0.03, "latency_s": 41.2, "steps": ["[  0.0s] Loaded 5 bid(s) ...", ...] }
 ```
 
-The report schemas are versioned: `plumbline.bid_leveling/v1`, `plumbline.spec_compliance/v1` and `plumbline.delivery_risk/v1`.
+The report schemas are versioned: `plumbline.bid_leveling/v1` (with `stress_test`), `plumbline.spec_compliance/v1`, `plumbline.delivery_risk/v1` and `plumbline.package_check/v1`.
 
 ## How each specialist works
 
@@ -214,6 +219,11 @@ The report schemas are versioned: `plumbline.bid_leveling/v1`, `plumbline.spec_c
    - flag anything that can't be priced.
 5. Check lead time against the on-site date (including drawing-approval time when lead time runs from approved drawings), and check bid validity.
 6. Rank the bids, recommend one, set the conditions before award and decide on human review. Write a short narrative that may only use computed numbers.
+7. Stress-test the award in code:
+   - give each estimate a range (gap plugs from the lowest to the highest other-bid price; arithmetic errors either way);
+   - check whether the winner's worst case still beats every rival's best case;
+   - compute the cost-of-money break-even for an advance deposit, read from its verified quote;
+   - check whether a bid set aside for a critical issue would win if the issue were fixed.
 
 **Submittal review**
 1. Extract each requirement from the spec section, with its comparator (min / max / equal / range / one of / presence).
@@ -229,6 +239,16 @@ The report schemas are versioned: `plumbline.bid_leveling/v1`, `plumbline.spec_c
 4. Vendor emails become dated signals (slip, test failure, partial shipment, on track), each with a citation.
 5. Code computes expected delivery at p50 and p90, float, and the project delay at each. It then ranks the risks and writes the next actions.
 
+**Package check** (code only)
+1. Find the recommended vendor's submittal (fuzzy name match) and its PO line in the delivery report.
+2. Link each non-complying spec requirement to a bid scope line when they share at least two specific technical terms. Package-wide words such as "switchgear" don't count.
+3. Classify each link from the two statuses:
+   - priced as included but the product deviates: **hidden gap**;
+   - the bid's condition talks about the same thing: **confirmed condition**;
+   - no link: **not in bid**.
+4. A revise-and-resubmit review is set against the PO's float and critical-path flag.
+5. Compare the other bidders' product data and leveled totals. The verdict is hold, award with conditions, or ready.
+
 ## Project layout
 
 ```
@@ -237,12 +257,13 @@ plumbline/
   verify.py         quote matching, locator correction, number checks
   llm.py            Gemini client: structured output, retries, model fallback, cache, cost tracking
   units.py          unit-aware comparisons for spec checks
-  specialists/      bid_leveling.py, compliance.py, delivery_risk.py
+  specialists/      bid_leveling.py, compliance.py, delivery_risk.py,
+                    award_stress.py (stress test), package_check.py (cross-check)
   mcp_server.py     MCP server (stdio and streamable HTTP)
   api.py, web/      web app
 eval/               answer keys and scoring script
 samples/            synthetic test documents and the scripts that generate them (see DATA.md)
-tests/              tests of the deterministic logic, with the model stubbed out
+tests/              tests of the deterministic logic, with the model stubbed out or replayed from demo_cache
 ```
 
 ## Limitations
@@ -251,6 +272,8 @@ tests/              tests of the deterministic logic, with the model stubbed out
 - **Scanned PDFs** are transcribed by the model page by page. That works on clean scans but has not been tested on poor ones.
 - **Gap pricing** uses the median of the other bids. With fewer than two other bids pricing an item, the gap is flagged as unpriced rather than guessed.
 - **Not a scheduler.** Delivery risk uses the logic in the schedule export and calendar days. It does not model resources or work calendars.
+- **Package-check linking is by shared terms.** It is explainable, but a requirement phrased with entirely different words from the bid line won't link. It then shows up as "not in bid" rather than being missed.
+- **Stress-test ranges** come from the other bids' prices. The deposit break-even treats the quoted lead time as the time the deposit is held.
 - **Free-tier data use.** On the Gemini free tier, Google may use inputs to improve its products. Use a paid key for confidential documents.
 
 ## License
