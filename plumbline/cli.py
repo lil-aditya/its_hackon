@@ -119,6 +119,16 @@ def main(argv: list[str] | None = None) -> None:
             print(f"  {it.risk_level:<8} {it.po_ref or it.item_id}: {it.description[:50]} (delay p50 {it.project_delay_days_p50} d)", file=sys.stderr)
         _write(d, str(ROOT / "runs" / "demo_delivery_risk.json"))
 
+        from .specialists.package_check import check_package
+
+        alt = asyncio.run(check_submittal(sc / "Spec_26_23_00_LV_Switchgear.pdf", [sc / "Submittal_A_Northgate_SYN-NG4000.pdf"]))
+        p = check_package(r, [c, alt], d)
+        print(f"\nAward stress test: {r.stress_test.verdict}", file=sys.stderr)
+        print(f"\nPackage check: {p.verdict}", file=sys.stderr)
+        for f in p.findings:
+            print(f"  {f.severity:<8} {f.title}", file=sys.stderr)
+        _write(p, str(ROOT / "runs" / "demo_package_check.json"))
+
 
 if __name__ == "__main__":
     main()
