@@ -248,6 +248,30 @@ details.vendor .body { padding: 0 2px 18px 22px; }
 .stat .value { font-family: var(--display); font-size: 24px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .stat .delta { font-size: 12.5px; margin-top: 4px; }
 
+/* ---------- stress test ---------- */
+.verdict-line { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 4px; background: var(--page); border: 1px solid var(--line); margin-bottom: 14px; }
+.verdict-line .v { font-weight: 650; }
+.checks { list-style: none; margin: 0; padding: 0; }
+.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.checks li:last-child { border-bottom: 0; }
+.checks .ic { width: 18px; height: 18px; border-radius: 3px; display: grid; place-items: center; margin-top: 1px; }
+.checks .ic svg { width: 11px; height: 11px; }
+.whatif { display: grid; grid-template-columns: 300px 1fr; gap: 22px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+@media (max-width: 1000px) { .whatif { grid-template-columns: 1fr; } }
+.ctl { margin-bottom: 14px; }
+.ctl .lab { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.ctl .lab b { color: var(--ink); font-weight: 500; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 5px 11px; font-size: 12.5px; cursor: pointer; color: var(--ink-2); border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: 0; }
+.seg button.on { background: var(--ink); color: var(--page); }
+input[type="range"] { width: 100%; accent-color: var(--ink); }
+.toggle { display: flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; }
+.toggle input { accent-color: var(--ink); }
+.scen-table td, .scen-table th { padding: 7px 10px; }
+.scen-table tr.win td { background: var(--rec-tint); font-weight: 650; }
+.flipnote { margin-top: 10px; font-size: 13px; }
+
 /* ---------- drawer ---------- */
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 96vw); background: var(--surface); border-left: 1px solid var(--line-strong);
   box-shadow: -12px 0 32px rgba(0,0,0,.10); z-index: 40; display: flex; flex-direction: column; transform: translateX(100%); transition: transform .18s ease-out; }

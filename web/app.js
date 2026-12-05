@@ -432,16 +432,103 @@ function renderBidLeveling(r, jobId, root) {
       rec.conditions_before_award.length ? h("h3", { style: "margin-top:16px" }, "Resolve before award") : null,
       h("ul", { class: "checklist" }, ...rec.conditions_before_award.map((t) => h("li", { text: t }))))));
 
+  const st = r.stress_test;
   const chartCard = h("div", { class: "card" },
     h("div", { class: "section-head" }, h("h2", {}, "Base bid vs leveled total")),
     h("div", { class: "legend" },
       h("span", { class: "k" }, h("span", { class: "sw", style: "background:var(--series-1)" }), "Base bid as submitted"),
       h("span", { class: "k" }, h("span", { class: "sw", style: "background:var(--series-2)" }), "Leveled total: gaps priced, alternates added"),
-),
-    dumbbellChart(r.bids, rec.recommended_bid_id, cur),
+      st ? h("span", { class: "k" }, h("span", { class: "band" }), "Range if the estimated gap prices are low or high") : null),
+    dumbbellChart(r.bids, rec.recommended_bid_id, cur, st),
     h("div", { class: "small muted", style: "margin-top:8px" }, "Hover a row for the adjustments. A + means a gap could not be priced, so the total is a lower bound."));
 
-  root.replaceChildren(hero, chartCard, matrixCard(r, jobId), vendorCards(r, jobId), runInfo(r.run, r));
+  root.replaceChildren(hero, chartCard, st ? stressCard(r, jobId) : null, matrixCard(r, jobId), vendorCards(r, jobId), runInfo(r.run, r));
+}
+
+// ---------------------------------------------------------------- award stress test
+const CHECK_ICON = { true: ["s-good", "check"], false: ["s-crit", "x"], null: ["s-warn", "q"] };
+function checksList(st) {
+  return h("ul", { class: "checks" }, ...st.checks.map((c) => {
+    const [cls, ic] = CHECK_ICON[String(c.holds)];
+    return h("li", {}, h("span", { class: `ic ${cls}` }, icon(ic)), h("div", { text: c.text }));
+  }));
+}
+function stressVerdictChip(st) {
+  return st.holds_across_gap_prices === true ? h("span", { class: "chip s-good" }, icon("check"), "Holds")
+    : st.holds_across_gap_prices === false ? h("span", { class: "chip s-crit" }, icon("x"), "Can flip")
+    : h("span", { class: "chip s-warn" }, icon("q"), "Not testable");
+}
+function stressCard(r, jobId) {
+  const st = r.stress_test, cur = r.currency;
+  const recId = r.recommendation.recommended_bid_id;
+  const state = { gaps: "mid", arith: "line", rate: 0, critical: false };
+  const anyArith = st.bids.some((b) => b.components.some((c) => c.kind === "arithmetic_correction"));
+  const anyAdvance = st.bids.some((b) => b.advance_amount);
+  const depositCheck = st.checks.find((c) => c.kind === "deposit_cost");
+  const out = h("div", {});
+
+  function totals() {
+    return st.bids.map((b) => {
+      if (b.base_bid == null) return { b, total: null, open: true };
+      let t = b.base_bid;
+      for (const c of b.components) {
+        if (c.kind === "arithmetic_correction") t += state.arith === "line" ? c.mid : 0;
+        else if (c.kind === "plug_missing_scope") t += c[state.gaps];
+        else t += c.mid;
+      }
+      const carry = b.advance_amount && b.advance_weeks ? b.advance_amount * (state.rate / 100) * b.advance_weeks / 52 : 0;
+      return { b, total: t + carry, carry, open: b.high == null };
+    });
+  }
+  function draw() {
+    const rows = totals().filter((x) => x.total != null && (state.critical || x.b.eligible)).sort((a, b) => a.total - b.total);
+    const win = rows[0];
+    const recName = r.recommendation.recommended_vendor;
+    const same = win && win.b.bid_id === recId;
+    out.replaceChildren(
+      h("div", { class: "table-wrap" }, h("table", { class: "scen-table" },
+        h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Vendor"), h("th", { class: "num" }, "Total under these assumptions"), h("th", { class: "num" }, "vs lowest"), anyAdvance ? h("th", { class: "num" }, "Deposit cost") : null)),
+        h("tbody", {}, ...rows.map((x, i) => h("tr", { class: i === 0 ? "win" : "" },
+          h("td", { class: "tabular", text: String(i + 1) }),
+          h("td", {}, x.b.vendor, " ", x.b.bid_id === recId ? h("span", { class: "rec-badge" }, "Recommended") : null, !x.b.eligible ? h("span", { class: "chip s-crit", style: "margin-left:6px" }, icon("octagon"), "critical issue") : null),
+          h("td", { class: "num", text: money(Math.round(x.total), cur) + (x.open ? " +" : "") }),
+          h("td", { class: "num muted", text: i === 0 ? "lowest" : "+" + money(Math.round(x.total - win.total), cur) }),
+          anyAdvance ? h("td", { class: "num muted", text: x.carry ? money(Math.round(x.carry), cur) : "–" }) : null))))),
+      h("div", { class: "flipnote" }, same
+        ? h("span", {}, h("span", { class: "chip s-good" }, icon("check"), "Award unchanged"), ` ${recName} is still lowest, by ${rows[1] ? money(Math.round(rows[1].total - win.total), cur) : "n/a"}.`)
+        : win ? h("span", {}, h("span", { class: "chip s-crit" }, icon("x"), "Award flips"), ` Under these assumptions ${win.b.vendor} is lowest, not ${recName}.`) : null));
+  }
+
+  const segCtl = (label, key, opts) => {
+    const seg = h("div", { class: "seg", role: "group", "aria-label": label }, ...opts.map(([v, t]) => {
+      const b = h("button", { class: state[key] === v ? "on" : "" }, t);
+      b.addEventListener("click", () => { state[key] = v; $$("button", seg).forEach((x) => x.classList.toggle("on", x === b)); draw(); });
+      return b;
+    }));
+    return h("div", { class: "ctl" }, h("div", { class: "lab" }, label), seg);
+  };
+  const rateVal = h("b", { text: "0%" });
+  const slider = h("input", { type: "range", min: 0, max: 15, step: 0.5, value: 0, "aria-label": "Cost of money, percent per year" });
+  slider.addEventListener("input", () => { state.rate = +slider.value; rateVal.textContent = `${slider.value}%`; draw(); });
+  const crit = h("input", { type: "checkbox" });
+  crit.addEventListener("change", () => { state.critical = crit.checked; draw(); });
+
+  draw();
+  return h("div", { class: "card" },
+    h("div", { class: "section-head" }, h("h2", {}, "Award stress test"), stressVerdictChip(st),
+      h("span", { class: "aside small muted" }, "Computed by code from the numbers above. No model involved.")),
+    h("div", { class: "verdict-line" }, h("div", {}, h("div", { class: "v", text: st.verdict }),
+      h("div", { class: "small muted" }, "Leveling had to estimate some numbers. This re-runs the award with each estimate at its extremes: the recommended bid at its worst case, every rival at its best."))),
+    checksList(st),
+    h("div", { class: "whatif" },
+      h("div", {},
+        h("h3", { style: "margin-bottom:12px" }, "What if"),
+        segCtl("Price the gaps at", "gaps", [["low", "Lowest bid"], ["mid", "Median"], ["high", "Highest bid"]]),
+        anyArith ? segCtl("Arithmetic errors: which figure governs", "arith", [["line", "Line items"], ["stated", "Stated total"]]) : null,
+        anyAdvance ? h("div", { class: "ctl" }, h("div", { class: "lab" }, "Your cost of money (deposits)", rateVal), slider,
+          depositCheck ? h("div", { class: "small muted", style: "margin-top:4px" }, `Break-even: ${depositCheck.value.toFixed(1)}% a year`) : null) : null,
+        h("label", { class: "toggle" }, crit, "Include bids set aside for critical issues")),
+      out));
 }
 
 function matrixCard(r, jobId) {
