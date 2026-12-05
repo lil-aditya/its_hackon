@@ -272,6 +272,26 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
 .scen-table tr.win td { background: var(--rec-tint); font-weight: 650; }
 .flipnote { margin-top: 10px; font-size: 13px; }
 
+/* ---------- package check ---------- */
+.verdict { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+.verdict .stamp { margin-top: 4px; }
+.verdict .reasons { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); }
+.pipeline { display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr; align-items: stretch; margin-bottom: 14px; }
+@media (max-width: 1000px) { .pipeline { grid-template-columns: 1fr; } .pipeline .arrow { display: none; } }
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; border-top-width: 3px; }
+.stage.st-good { border-top-color: var(--good); } .stage.st-warn { border-top-color: var(--warn); } .stage.st-serious { border-top-color: var(--serious); }
+.stage.st-crit { border-top-color: var(--crit); } .stage.st-neutral { border-top-color: var(--line-strong); }
+.stage .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.stage .headline { font-family: var(--display); font-size: 18px; font-weight: 600; line-height: 1.25; margin-bottom: 6px; }
+.pipeline .arrow { display: grid; place-items: center; color: var(--ink-3); }
+.pipeline .arrow svg { width: 16px; height: 16px; }
+.xfind { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.xfind:last-child { border-bottom: 0; }
+.xfind .kind { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin-top: 6px; }
+.xfind .title { font-weight: 650; font-size: 14px; }
+.xfind .detail { color: var(--ink-2); margin: 3px 0 6px; max-width: 920px; }
+.xfind .meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); }
+
 /* ---------- drawer ---------- */
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 96vw); background: var(--surface); border-left: 1px solid var(--line-strong);
   box-shadow: -12px 0 32px rgba(0,0,0,.10); z-index: 40; display: flex; flex-direction: column; transform: translateX(100%); transition: transform .18s ease-out; }
