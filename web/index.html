@@ -4,103 +4,110 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Plumbline: verified procurement specialists</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v14' stroke='%231b64be' stroke-width='2'/%3E%3Cpath d='M8 16h8l-4 6z' fill='%231b64be'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Cpath d='M2 2h12' stroke='%2316171a' stroke-width='2'/%3E%3Cpath d='M8 2v12' stroke='%2316171a' stroke-width='1.5'/%3E%3Cpath d='M8 13l4 4-4 6-4-6z' fill='%232446c4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 3v12" stroke="var(--accent)" stroke-width="2"/><path d="M8 15h8l-4 7z" fill="var(--accent)"/></svg>
-      Plumbline <span class="tag">verified procurement specialists for Amber</span>
+    <div class="row">
+      <div class="brand">
+        <svg viewBox="0 0 16 24" aria-hidden="true"><path d="M2 2h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 2v11" stroke="currentColor" stroke-width="1.4"/><path d="M8 12.5l4 4.2L8 23l-4-6.3z" fill="var(--accent)"/></svg>
+        Plumbline <span class="tag">procurement specialists that show their work</span>
+      </div>
+      <nav class="steps" aria-label="Specialists">
+        <button data-tab="bid-leveling" class="active"><span class="n">01</span>Bid leveling</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button data-tab="compliance"><span class="n">02</span>Submittal review</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button data-tab="delivery-risk"><span class="n">03</span>Delivery risk</button>
+        <span class="gap"></span>
+        <button data-tab="connect"><span class="n">MCP</span>Connect</button>
+      </nav>
+      <div class="status">
+        <span class="pill" id="model-pill"><span class="dot"></span><span id="model-text">checking model…</span></span>
+        <button class="icon-btn" id="theme-btn" title="Switch light / dark" aria-label="Switch light or dark theme">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 010 12z" fill="currentColor"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="spacer"></div>
-    <span class="pill" id="model-pill"><span class="dot"></span><span id="model-text">checking model…</span></span>
-    <button class="icon-btn" id="theme-btn" title="Toggle light/dark theme" aria-label="Toggle theme">◐</button>
   </header>
 
-  <div class="shell">
-    <nav class="side" aria-label="Specialists">
-      <div class="group">Specialists</div>
-      <button data-tab="bid-leveling" class="active">Bid leveling</button>
-      <button data-tab="compliance">Submittal review</button>
-      <button data-tab="delivery-risk">Delivery risk</button>
-      <div class="group">For agents</div>
-      <button data-tab="connect">Connect to Amber (MCP)</button>
-      <div class="flow">Bids → award → submittal → delivery.<br>Each specialist's JSON feeds the next.</div>
-    </nav>
-
-    <main>
-      <!-- ============ BID LEVELING ============ -->
-      <section id="tab-bid-leveling" class="tab">
-        <h1>Bid leveling</h1>
-        <p class="lede">Lines up every bid on the RFQ's scope, catches exclusions and buried terms, prices the gaps from the other bids, and recommends an award. Every number links to the page it came from.</p>
-        <div class="card">
-          <div class="inputs">
-            <div class="drop" data-role="scope" data-multi="0"><div class="role">RFQ / scope document <span class="muted small">(optional)</span></div><div class="hint">PDF, Word, Excel or text. Without it, a common scope is built from the bids.</div><ul></ul></div>
-            <div class="drop" data-role="bids" data-multi="1"><div class="role">Vendor bids</div><div class="hint">Drop 2 or more: PDF, Word, Excel, CSV, email text</div><ul></ul></div>
-          </div>
-          <div class="actions">
-            <button class="btn primary" data-run="bid-leveling">Level bids</button>
-            <button class="btn" data-sample="bid-leveling">Load Project Alpha sample</button>
-            <span class="muted small" data-sample-note="bid-leveling"></span>
-          </div>
+  <main>
+    <!-- ============ BID LEVELING ============ -->
+    <section id="tab-bid-leveling" class="tab">
+      <div class="eyebrow"><b>01</b> · Commercial</div>
+      <h1>Bid leveling</h1>
+      <p class="lede">Lines up every bid on the RFQ's scope, catches exclusions and buried terms, prices the gaps from the other bids, and recommends an award. Every figure links to the page it came from.</p>
+      <div class="card">
+        <div class="inputs">
+          <div class="drop" data-role="scope" data-multi="0"><div class="role">RFQ / scope document <span class="muted small">(optional)</span></div><div class="hint">PDF, Word, Excel or text. Without it, a common scope is built from the bids.</div><ul></ul></div>
+          <div class="drop" data-role="bids" data-multi="1"><div class="role">Vendor bids</div><div class="hint">Two or more: PDF, Word, Excel, CSV, email text</div><ul></ul></div>
         </div>
-        <div class="status" data-status="bid-leveling"></div>
-        <div class="results" data-results="bid-leveling"></div>
-      </section>
-
-      <!-- ============ COMPLIANCE ============ -->
-      <section id="tab-compliance" class="tab hidden">
-        <h1>Submittal review</h1>
-        <p class="lede">Checks a supplier's product data against the spec section line by line: complies, deviates, missing or needs review. Numeric ratings are checked by code with unit conversion, and every line cites both documents.</p>
-        <div class="card">
-          <div class="inputs">
-            <div class="drop" data-role="spec" data-multi="0"><div class="role">Specification section</div><div class="hint">e.g. 26 23 00 as PDF or Word</div><ul></ul></div>
-            <div class="drop" data-role="submittals" data-multi="1"><div class="role">Submittal documents</div><div class="hint">Product data, datasheets, cut sheets</div><ul></ul></div>
-          </div>
-          <div class="actions">
-            <button class="btn primary" data-run="compliance">Review submittal</button>
-            <button class="btn" data-sample="compliance">Load sample: Summit Ridge</button>
-            <button class="btn" data-sample="compliance" data-variant="Northgate submittal">Load sample: Northgate</button>
-            <span class="muted small" data-sample-note="compliance"></span>
-          </div>
+        <div class="actions">
+          <button class="btn primary" data-run="bid-leveling">Level bids</button>
+          <button class="btn" data-sample="bid-leveling">Load Project Alpha sample</button>
+          <span class="muted small" data-sample-note="bid-leveling"></span>
         </div>
-        <div class="status" data-status="compliance"></div>
-        <div class="results" data-results="compliance"></div>
-      </section>
+      </div>
+      <div class="status" data-status="bid-leveling"></div>
+      <div class="results" data-results="bid-leveling"></div>
+    </section>
 
-      <!-- ============ DELIVERY RISK ============ -->
-      <section id="tab-delivery-risk" class="tab hidden">
-        <h1>Delivery risk</h1>
-        <p class="lede">Finds the deliveries that will really delay the project. Links each PO line to the activity that needs it, reads vendor updates, and re-runs the critical path, so risk is measured in days of project delay, with p50/p90 ranges.</p>
-        <div class="card">
-          <div class="inputs">
-            <div class="drop" data-role="schedule" data-multi="0"><div class="role">Schedule export</div><div class="hint">CSV/XLSX with activity IDs, durations, predecessors</div><ul></ul></div>
-            <div class="drop" data-role="pos" data-multi="0"><div class="role">Open PO log</div><div class="hint">CSV/XLSX with promised dates and tags</div><ul></ul></div>
-            <div class="drop" data-role="updates" data-multi="1"><div class="role">Vendor updates <span class="muted small">(optional)</span></div><div class="hint">Emails or letters: txt, PDF, Word</div><ul></ul></div>
-          </div>
-          <div class="actions">
-            <label class="small muted">As of <input type="date" id="as-of" style="padding:5px 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface)"></label>
-            <button class="btn primary" data-run="delivery-risk">Assess risk</button>
-            <button class="btn" data-sample="delivery-risk">Load Project Alpha sample</button>
-            <span class="muted small" data-sample-note="delivery-risk"></span>
-          </div>
+    <!-- ============ COMPLIANCE ============ -->
+    <section id="tab-compliance" class="tab hidden">
+      <div class="eyebrow"><b>02</b> · Technical</div>
+      <h1>Submittal review</h1>
+      <p class="lede">Checks a supplier's product data against the spec section line by line: complies, deviates, missing or needs review. Numeric ratings are compared by code with unit conversion, and every line cites both documents.</p>
+      <div class="card">
+        <div class="inputs">
+          <div class="drop" data-role="spec" data-multi="0"><div class="role">Specification section</div><div class="hint">For example 26 23 00, as PDF or Word</div><ul></ul></div>
+          <div class="drop" data-role="submittals" data-multi="1"><div class="role">Submittal documents</div><div class="hint">Product data, datasheets, cut sheets</div><ul></ul></div>
         </div>
-        <div class="status" data-status="delivery-risk"></div>
-        <div class="results" data-results="delivery-risk"></div>
-      </section>
+        <div class="actions">
+          <button class="btn primary" data-run="compliance">Review submittal</button>
+          <button class="btn" data-sample="compliance">Load sample: Summit Ridge</button>
+          <button class="btn" data-sample="compliance" data-variant="Northgate submittal">Load sample: Northgate</button>
+          <span class="muted small" data-sample-note="compliance"></span>
+        </div>
+      </div>
+      <div class="status" data-status="compliance"></div>
+      <div class="results" data-results="compliance"></div>
+    </section>
 
-      <!-- ============ CONNECT ============ -->
-      <section id="tab-connect" class="tab hidden">
-        <h1>Connect to Amber</h1>
-        <p class="lede">Each specialist is an MCP tool. Amber (or any MCP client) calls it with file paths or base64 documents and gets structured JSON back: citations verified by code, confidence scores, and a human-review flag with reasons.</p>
-        <div class="grid2">
-          <div class="card">
-            <h2>Run the MCP server</h2>
-            <div class="code">uv run plumbline-mcp                       # stdio
+    <!-- ============ DELIVERY RISK ============ -->
+    <section id="tab-delivery-risk" class="tab hidden">
+      <div class="eyebrow"><b>03</b> · Schedule</div>
+      <h1>Delivery risk</h1>
+      <p class="lede">Finds the deliveries that will really delay the project. Links each PO line to the activity that needs it, reads vendor updates, and re-runs the critical path, so risk is measured in days of project delay at p50 and p90.</p>
+      <div class="card">
+        <div class="inputs">
+          <div class="drop" data-role="schedule" data-multi="0"><div class="role">Schedule export</div><div class="hint">CSV or XLSX with activity IDs, durations, predecessors</div><ul></ul></div>
+          <div class="drop" data-role="pos" data-multi="0"><div class="role">Open PO log</div><div class="hint">CSV or XLSX with promised dates and tags</div><ul></ul></div>
+          <div class="drop" data-role="updates" data-multi="1"><div class="role">Vendor updates <span class="muted small">(optional)</span></div><div class="hint">Emails or letters: txt, PDF, Word</div><ul></ul></div>
+        </div>
+        <div class="actions">
+          <label class="small muted">As of <input type="date" id="as-of"></label>
+          <button class="btn primary" data-run="delivery-risk">Assess risk</button>
+          <button class="btn" data-sample="delivery-risk">Load Project Alpha sample</button>
+          <span class="muted small" data-sample-note="delivery-risk"></span>
+        </div>
+      </div>
+      <div class="status" data-status="delivery-risk"></div>
+      <div class="results" data-results="delivery-risk"></div>
+    </section>
+
+    <!-- ============ CONNECT ============ -->
+    <section id="tab-connect" class="tab hidden">
+      <div class="eyebrow"><b>MCP</b> · For agents</div>
+      <h1>Connect to Amber</h1>
+      <p class="lede">Each specialist is an MCP tool. Amber, or any MCP client, calls it with file paths or base64 documents and gets structured JSON back: citations verified by code, confidence scores, and a human-review flag with reasons.</p>
+      <div class="grid2">
+        <div class="card">
+          <h2>Run the MCP server</h2>
+          <div class="code">uv run plumbline-mcp                       # stdio
 uv run plumbline-mcp --http --port 8765    # streamable HTTP</div>
-            <h3 style="margin-top:14px">Claude Desktop / any MCP client config</h3>
-            <div class="code">{
+          <h3 style="margin-top:16px">Claude Desktop or any MCP client</h3>
+          <div class="code">{
   "mcpServers": {
     "plumbline": {
       "command": "uv",
@@ -108,27 +115,28 @@ uv run plumbline-mcp --http --port 8765    # streamable HTTP</div>
     }
   }
 }</div>
-          </div>
-          <div class="card">
-            <h2>Tools</h2>
+        </div>
+        <div class="card">
+          <h2>Tools</h2>
+          <div class="table-wrap">
             <table>
               <tr><th>Tool</th><th>Returns</th></tr>
-              <tr><td><code>level_bids</code></td><td><code>plumbline.bid_leveling/v1</code></td></tr>
-              <tr><td><code>check_submittal</code></td><td><code>plumbline.spec_compliance/v1</code></td></tr>
-              <tr><td><code>assess_delivery_risk</code></td><td><code>plumbline.delivery_risk/v1</code></td></tr>
-              <tr><td><code>read_source</code></td><td>The text behind any citation</td></tr>
+              <tr><td class="mono">level_bids</td><td class="mono small">plumbline.bid_leveling/v1</td></tr>
+              <tr><td class="mono">check_submittal</td><td class="mono small">plumbline.spec_compliance/v1</td></tr>
+              <tr><td class="mono">assess_delivery_risk</td><td class="mono small">plumbline.delivery_risk/v1</td></tr>
+              <tr><td class="mono">read_source</td><td class="small">The text behind any citation</td></tr>
             </table>
-            <p class="small muted" style="margin-top:10px">Shared formats: every finding carries <code>citations[]</code> (file, locator, verbatim quote, <code>verified</code>), a <code>confidence</code> in 0–1, and every report carries <code>human_review</code> and a <code>run</code> block with model, calls, tokens, cost and latency.</p>
           </div>
+          <p class="small muted" style="margin-top:12px">Every finding carries <span class="mono">citations[]</span> (file, locator, verbatim quote, <span class="mono">verified</span>) and a <span class="mono">confidence</span> in 0–1. Every report carries <span class="mono">human_review</span> and a <span class="mono">run</span> block with model, calls, tokens, cost and latency.</p>
         </div>
-      </section>
-    </main>
-  </div>
+      </div>
+    </section>
+  </main>
 
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-label="Source evidence">
-    <header><div class="t"><div class="small muted">Source</div><div id="drawer-title" style="font-weight:600"></div><div id="drawer-badge"></div></div>
-      <button class="icon-btn" id="drawer-close" aria-label="Close">✕</button></header>
+    <header><div class="t"><div class="tagline">Source</div><div id="drawer-title" style="font-weight:650"></div><div id="drawer-badge"></div></div>
+      <button class="icon-btn" id="drawer-close" aria-label="Close">Close</button></header>
     <div class="content" id="drawer-content"></div>
   </aside>
   <div class="tooltip hidden" id="tooltip"></div>
