@@ -189,6 +189,47 @@ class Recommendation(BaseModel):
     human_review: HumanReview
 
 
+class ScenarioComponent(BaseModel):
+    """One leveling adjustment with the range of values it could reasonably take."""
+    label: str
+    scope_id: str | None = None
+    kind: str
+    low: float
+    mid: float = Field(description="The value used in the leveled total")
+    high: float
+
+
+class BidScenario(BaseModel):
+    bid_id: str
+    vendor: str
+    eligible: bool = Field(description="False when the bid has a critical issue or no verifiable price")
+    base_bid: float | None
+    low: float | None = Field(None, description="Leveled total with every gap at the lowest other-bid price and the vendor-favourable reading of arithmetic errors")
+    mid: float | None = Field(None, description="The leveled total as reported")
+    high: float | None = Field(None, description="Leveled total at the highest prices; None when a gap cannot be priced (no upper bound)")
+    components: list[ScenarioComponent] = Field(default_factory=list)
+    advance_pct: float | None = Field(None, description="Percent of the order paid before delivery, read from a verified quote")
+    advance_amount: float | None = None
+    advance_weeks: float | None = Field(None, description="Weeks the advance is held before delivery (the quoted lead time)")
+    critical_issues: list[str] = Field(default_factory=list)
+
+
+class StressCheck(BaseModel):
+    kind: Literal["gap_prices", "deposit_cost", "critical_resolved", "unpriced_gap"]
+    holds: bool | None = Field(description="True: the award survives this check. None: it depends on a number only the buyer knows")
+    text: str
+    value: float | None = None
+
+
+class AwardStressTest(BaseModel):
+    """Does the award survive reasonable changes to the numbers we had to estimate? Computed by code only."""
+    recommended_bid_id: str | None
+    holds_across_gap_prices: bool | None
+    verdict: str
+    checks: list[StressCheck] = Field(default_factory=list)
+    bids: list[BidScenario] = Field(default_factory=list)
+
+
 class BidLevelingReport(BaseModel):
     schema_version: Literal["plumbline.bid_leveling/v1"] = "plumbline.bid_leveling/v1"
     package: str
@@ -198,6 +239,7 @@ class BidLevelingReport(BaseModel):
     scope: list[ScopeItem]
     bids: list[LeveledBid]
     recommendation: Recommendation
+    stress_test: AwardStressTest | None = None
     run: RunInfo
 
 
@@ -297,3 +339,4 @@ class DeliveryRiskReport(BaseModel):
     unlinked_po_lines: list[str] = Field(default_factory=list)
     human_review: HumanReview
     run: RunInfo
+
