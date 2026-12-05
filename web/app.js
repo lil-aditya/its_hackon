@@ -32,6 +32,7 @@ const ICONS = {
   dash: '<path d="M4 8h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   doc: '<path d="M4 1.8h5.2L12.5 5v9.2h-8.5z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 1.8V5h3.3" fill="none" stroke="currentColor" stroke-width="1.4"/>',
   user: '<circle cx="8" cy="5.3" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 14c.6-2.6 2.6-4 5-4s4.4 1.4 5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  arrow: '<path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
   cpu: '<rect x="4" y="4" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 1.8v2M9.5 1.8v2M6.5 12.2v2M9.5 12.2v2M1.8 6.5h2M1.8 9.5h2M12.2 6.5h2M12.2 9.5h2" stroke="currentColor" stroke-width="1.3"/>',
 };
 function icon(name) {
@@ -153,10 +154,13 @@ function showTip(e, title, rows) {
 const hideTip = () => tip.classList.add("hidden");
 
 // ---------------------------------------------------------------- nav, theme, health
-$$("nav.side button[data-tab]").forEach((b) => b.addEventListener("click", () => {
-  $$("nav.side button").forEach((x) => x.classList.toggle("active", x === b));
-  $$(".tab").forEach((t) => t.classList.toggle("hidden", t.id !== "tab-" + b.dataset.tab));
-}));
+function showTab(name) {
+  $$("nav.steps button[data-tab]").forEach((x) => x.classList.toggle("active", x.dataset.tab === name));
+  $$(".tab").forEach((t) => t.classList.toggle("hidden", t.id !== "tab-" + name));
+  if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+  rerenderCharts();
+}
+$$("nav.steps button[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 $("#theme-btn").addEventListener("click", () => {
   const dark = document.documentElement.dataset.theme
     ? document.documentElement.dataset.theme === "dark"
@@ -255,17 +259,17 @@ async function run(tab, btn) {
 }
 function flash(tab, msg) { $(`[data-status="${tab}"]`).replaceChildren(h("div", { class: "card tight error", text: msg })); }
 function stepsCard(steps) {
-  return h("details", { class: "card tight" }, h("summary", { class: "small muted", style: "cursor:pointer" }, `Agent log (${steps.length} steps)`), h("div", { class: "progress", style: "margin-top:8px", text: steps.join("\n") }));
+  return h("details", { class: "card tight log" }, h("summary", {}, `Agent log: ${steps.length} steps, each one recorded`), h("div", { class: "progress", style: "margin-top:10px", text: steps.join("\n") }));
 }
 function runInfo(run, result) {
   const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
   return h("div", { class: "card tight" },
     h("div", { class: "runinfo" },
-      h("span", {}, "Model ", h("b", { text: run.models.map((m) => m.model).join(", ") || "n/a" })),
-      h("span", {}, "Calls ", h("b", { text: `${run.llm_calls}` }), run.cache_hits ? ` (${run.cache_hits} cached)` : ""),
-      h("span", {}, "Tokens ", h("b", { text: `${(run.input_tokens / 1000).toFixed(1)}K in / ${(run.output_tokens / 1000).toFixed(1)}K out` })),
-      h("span", { title: run.cost_note }, "Est. cost per run ", h("b", { text: `$${run.est_cost_usd.toFixed(4)}` })),
-      h("span", {}, "Time ", h("b", { text: `${run.latency_s.toFixed(1)} s` })),
+      h("span", {}, "model ", h("b", { text: run.models.map((m) => m.model).join(", ") || "none (code only)" })),
+      h("span", {}, "calls ", h("b", { text: `${run.llm_calls}` }), run.cache_hits ? ` (${run.cache_hits} replayed)` : ""),
+      h("span", {}, "tokens ", h("b", { text: `${(run.input_tokens / 1000).toFixed(1)}K in / ${(run.output_tokens / 1000).toFixed(1)}K out` })),
+      h("span", { title: run.cost_note }, "est. cost ", h("b", { text: `$${run.est_cost_usd.toFixed(4)}` })),
+      h("span", {}, "time ", h("b", { text: `${run.latency_s.toFixed(1)} s` })),
       h("span", {}, h("a", { href: URL.createObjectURL(blob), download: `${run.specialist}_${run.run_id}.json` }, "Download JSON")),
     ),
     h("div", { class: "small muted", style: "margin-top:4px", text: run.cost_note }));
@@ -295,14 +299,15 @@ function niceTicks(lo, hi, n = 5) {
   return out;
 }
 
-function dumbbellChart(bids, recId, currency) {
+function dumbbellChart(bids, recId, currency, st) {
   const wrap = h("div", { class: "chart" });
   const chart = { el: wrap, draw };
   charts.push(chart);
+  const range = Object.fromEntries((st ? st.bids : []).map((s) => [s.bid_id, s]));
   function draw() {
-    const W = Math.max(wrap.clientWidth || 800, 520), L = 210, R = 120, rowH = 46, top = 8, axisH = 26;
+    const W = Math.max(wrap.clientWidth || 800, 520), L = 220, R = 120, rowH = 48, top = 8, axisH = 26;
     const rows = [...bids].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
-    const vals = rows.flatMap((b) => [b.base_bid, b.leveled_total]).filter((v) => v != null);
+    const vals = rows.flatMap((b) => [b.base_bid, b.leveled_total, range[b.bid_id]?.low, range[b.bid_id]?.high]).filter((v) => v != null);
     let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.12 || hi * 0.02;
     const ticks = niceTicks(lo - pad, hi + pad); lo = ticks[0]; hi = ticks[ticks.length - 1];
     const x = (v) => L + ((v - lo) / (hi - lo)) * (W - L - R);
@@ -315,12 +320,21 @@ function dumbbellChart(bids, recId, currency) {
     rows.forEach((b, i) => {
       const y = top + i * rowH + rowH / 2;
       const crit = b.findings.some((f) => f.severity === "critical");
-      if (b.bid_id === recId) svg.append(SVG("rect", { x: 0, y: y - rowH / 2 + 3, width: W, height: rowH - 6, rx: 8, fill: "var(--accent-soft)" }));
-      const name = SVG("text", { x: 8, y: y - 3, class: "row-label" }); name.textContent = b.vendor.length > 26 ? b.vendor.slice(0, 25) + "…" : b.vendor; svg.append(name);
-      const sub = SVG("text", { x: 8, y: y + 13, class: "row-sub" });
-      sub.textContent = b.bid_id === recId ? "★ Recommended" : crit ? "✕ Not eligible: critical issue" : `Rank ${b.rank ?? "–"} by leveled total`;
+      if (b.bid_id === recId) {
+        svg.append(SVG("rect", { x: 0, y: y - rowH / 2 + 2, width: W, height: rowH - 4, rx: 3, fill: "var(--rec-tint)" }));
+        svg.append(SVG("rect", { x: 0, y: y - rowH / 2 + 2, width: 2, height: rowH - 4, fill: "var(--accent)" }));
+      }
+      const name = SVG("text", { x: 12, y: y - 3, class: "row-label" }); name.textContent = b.vendor.length > 26 ? b.vendor.slice(0, 25) + "…" : b.vendor; svg.append(name);
+      const sub = SVG("text", { x: 12, y: y + 13, class: "row-sub" });
+      sub.textContent = b.bid_id === recId ? "Recommended" : crit ? "Set aside: critical issue" : `Rank ${b.rank ?? "–"} on leveled total`;
+      if (b.bid_id === recId) sub.setAttribute("style", "fill:var(--accent)");
       svg.append(sub);
       if (b.base_bid == null || b.leveled_total == null) return;
+      const rg = range[b.bid_id];
+      if (rg && rg.low != null && rg.low !== (rg.high ?? rg.low)) {
+        const hiX = rg.high != null ? x(rg.high) : W - R + 30;
+        svg.append(SVG("rect", { x: x(rg.low), y: y - 7, width: Math.max(hiX - x(rg.low), 2), height: 14, rx: 7, fill: "var(--range)" }));
+      }
       const x1 = x(b.base_bid), x2 = x(b.leveled_total);
       svg.append(SVG("line", { x1, x2, y1: y, y2: y, stroke: "var(--line-strong)", "stroke-width": 2, "stroke-linecap": "round" }));
       svg.append(SVG("circle", { cx: x1, cy: y, r: 5.5, fill: "var(--series-1)", stroke: "var(--mark-ring)", "stroke-width": 2 }));
@@ -334,6 +348,7 @@ function dumbbellChart(bids, recId, currency) {
         ...b.adjustments.filter((a) => a.amount != null).map((a) => [`${a.scope_id || "Arithmetic"} ${a.kind.replace(/_/g, " ")}`, "+" + money(a.amount, currency)]),
         ...b.adjustments.filter((a) => a.amount == null).map((a) => [`${a.scope_id} unpriced gap`, "estimator input"]),
         ["Leveled total", money(b.leveled_total, currency) + (b.leveled_total_complete ? "" : " (lower bound)")],
+        ...(rg && rg.low != null && rg.low !== rg.high ? [["Range (low to high gap prices)", `${money(rg.low, currency)} to ${rg.high != null ? money(rg.high, currency) : "open"}`]] : []),
       ]));
       hit.addEventListener("mouseleave", hideTip);
       svg.append(hit);
@@ -396,30 +411,35 @@ function renderBidLeveling(r, jobId, root) {
   const rec = r.recommendation;
   const recBid = r.bids.find((b) => b.bid_id === rec.recommended_bid_id);
   const lowestBase = [...r.bids].filter((b) => b.base_bid != null).sort((a, b) => a.base_bid - b.base_bid)[0];
+  const runner = r.bids.find((b) => b.bid_id === rec.runner_up_bid_id);
 
   const hero = h("div", { class: "card" }, h("div", { class: "hero" },
     h("div", {},
       h("div", { class: "label" }, "Recommended award"),
       h("div", { class: "vendor", text: rec.recommended_vendor || "No award recommended yet" }),
-      recBid ? h("div", { class: "figure tabular", text: money(recBid.leveled_total, cur) }) : null,
-      recBid ? h("div", { class: "sub" }, `Leveled total · base bid ${money(recBid.base_bid, cur)}`,
-        rec.margin_to_runner_up_pct != null ? ` · ${rec.margin_to_runner_up_pct.toFixed(2)}% below the next eligible bid` : "") : null,
-      lowestBase && recBid && lowestBase.bid_id !== recBid.bid_id
-        ? h("div", { class: "small muted", style: "margin-top:8px" }, `Lowest base bid was ${lowestBase.vendor} at ${money(lowestBase.base_bid, cur)}; after leveling it is ${money(lowestBase.leveled_total, cur)}.`) : null,
-      h("div", { style: "margin-top:14px" }, h("div", { class: "small muted" }, `Confidence ${pct(rec.confidence)}`), h("div", { class: "meter" }, h("div", { style: `width:${pct(rec.confidence)}` }))),
+      recBid ? h("div", { class: "figure", text: money(recBid.leveled_total, cur) }) : null,
+      recBid ? h("div", { class: "sub" }, "Leveled total: every bid priced on the same scope") : null,
+      recBid ? h("dl", { class: "kv" },
+        h("dt", {}, "Base bid"), h("dd", { class: "tabular" }, money(recBid.base_bid, cur), " ", recBid.base_bid_citation ? citeChip(recBid.base_bid_citation, jobId, true) : null),
+        runner && rec.margin_to_runner_up_pct != null ? h("dt", {}, "Margin") : null,
+        runner && rec.margin_to_runner_up_pct != null ? h("dd", { class: "tabular", text: `${money(runner.leveled_total - recBid.leveled_total, cur)} (${rec.margin_to_runner_up_pct.toFixed(2)}%) below ${runner.vendor}` }) : null,
+        lowestBase && lowestBase.bid_id !== recBid.bid_id ? h("dt", {}, "Lowest bid") : null,
+        lowestBase && lowestBase.bid_id !== recBid.bid_id ? h("dd", { class: "tabular", text: `${lowestBase.vendor} at ${money(lowestBase.base_bid, cur)}, but ${money(lowestBase.leveled_total, cur)} once its gaps are priced` }) : null,
+        h("dt", {}, "Confidence"), h("dd", {}, h("span", { class: "tabular", text: pct(rec.confidence) }), h("div", { class: "meter" }, h("div", { style: `width:${pct(rec.confidence)}` })))) : null,
       humanBanner(rec.human_review)),
     h("div", {},
       h("h3", {}, "Why"), h("ul", { class: "clean" }, ...rec.rationale.map((t) => h("li", { text: t }))),
-      rec.conditions_before_award.length ? h("h3", { style: "margin-top:14px" }, "Resolve before award") : null,
+      rec.conditions_before_award.length ? h("h3", { style: "margin-top:16px" }, "Resolve before award") : null,
       h("ul", { class: "checklist" }, ...rec.conditions_before_award.map((t) => h("li", { text: t }))))));
 
   const chartCard = h("div", { class: "card" },
-    h("h2", {}, "Base bid vs leveled total"),
+    h("div", { class: "section-head" }, h("h2", {}, "Base bid vs leveled total")),
     h("div", { class: "legend" },
       h("span", { class: "k" }, h("span", { class: "sw", style: "background:var(--series-1)" }), "Base bid as submitted"),
-      h("span", { class: "k" }, h("span", { class: "sw", style: "background:var(--series-2)" }), "Leveled total (gaps priced, alternates added)")),
+      h("span", { class: "k" }, h("span", { class: "sw", style: "background:var(--series-2)" }), "Leveled total: gaps priced, alternates added"),
+),
     dumbbellChart(r.bids, rec.recommended_bid_id, cur),
-    h("div", { class: "small muted", style: "margin-top:6px" }, "Hover a row for the adjustments. A + means some gaps could not be priced, so the total is a lower bound."));
+    h("div", { class: "small muted", style: "margin-top:8px" }, "Hover a row for the adjustments. A + means a gap could not be priced, so the total is a lower bound."));
 
   root.replaceChildren(hero, chartCard, matrixCard(r, jobId), vendorCards(r, jobId), runInfo(r.run, r));
 }
@@ -427,7 +447,7 @@ function renderBidLeveling(r, jobId, root) {
 function matrixCard(r, jobId) {
   const cur = r.currency, bids = [...r.bids].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
   const recId = r.recommendation.recommended_bid_id;
-  const head = h("tr", {}, h("th", {}, "Scope item"), ...bids.map((b) => h("th", { class: b.bid_id === recId ? "reccol" : "" }, b.vendor, b.bid_id === recId ? " ★" : "")));
+  const head = h("tr", {}, h("th", {}, "Scope item"), ...bids.map((b) => h("th", { class: b.bid_id === recId ? "reccol" : "" }, b.vendor, b.bid_id === recId ? h("div", { style: "margin-top:3px" }, h("span", { class: "rec-badge" }, "Recommended")) : null)));
   const rows = r.scope.map((s) => h("tr", {},
     h("td", {}, h("div", { class: "scope-id" }, s.scope_id, " ", s.citation ? citeChip(s.citation, jobId, true) : null), h("div", { text: s.description })),
     ...bids.map((b) => {
@@ -450,8 +470,8 @@ function matrixCard(r, jobId) {
     foot("Numbers & quotes verified", (b) => pct(b.verification.quotes_total + b.verification.numbers_total ? (b.verification.quotes_verified + b.verification.numbers_verified) / (b.verification.quotes_total + b.verification.numbers_total) : 1)),
   ));
   tbl.classList.add("matrix");
-  return h("div", { class: "card" }, h("h2", {}, "Leveling matrix"),
-    h("p", { class: "small muted", style: "margin-top:-4px" }, "Click any cell to see the exact text in the bid. Gaps are priced at the median of the other bids' own prices for that item."),
+  return h("div", { class: "card" }, h("div", { class: "section-head" }, h("h2", {}, "Leveling matrix"),
+    h("span", { class: "aside small muted" }, "Click any cell for the exact text in the bid. Gaps are priced at the median of the other bids' own prices.")),
     h("div", { class: "table-wrap" }, tbl));
 }
 
@@ -463,7 +483,7 @@ function vendorCards(r, jobId) {
     const counts = ["critical", "major", "minor"].map((s) => [s, b.findings.filter((f) => f.severity === s).length]).filter(([, n]) => n);
     const qs = b.clarification_questions || [];
     return h("details", { class: "vendor", open: b.bid_id === recId },
-      h("summary", {}, h("span", { class: "name" }, b.vendor, b.bid_id === recId ? h("span", { class: "chip s-info", style: "margin-left:8px" }, "★ Recommended") : null),
+      h("summary", {}, h("span", { class: "name" }, b.vendor, b.bid_id === recId ? h("span", { class: "rec-badge", style: "margin-left:10px" }, "Recommended") : null),
         ...counts.map(([s, n]) => chip(SEVERITY, s, `${n} ${SEVERITY[s][2].toLowerCase()}`)),
         h("span", { class: "tabular muted small", text: `${money(b.leveled_total, cur)} leveled` }),
         h("span", { class: "muted small", text: `confidence ${pct(b.confidence)}` })),
@@ -480,7 +500,7 @@ function vendorCards(r, jobId) {
           copyBtn(() => `Re: ${r.package}\n\nPlease confirm the following:\n` + qs.map((q, i) => `${i + 1}. ${q}`).join("\n"), "Copy as email")) : null,
         qs.length ? h("ol", { class: "small", style: "margin:6px 0 0;padding-left:20px" }, ...qs.map((q) => h("li", { text: q }))) : null));
   });
-  return h("div", { class: "card" }, h("h2", {}, "Bid by bid"), ...cards);
+  return h("div", { class: "card" }, h("div", { class: "section-head" }, h("h2", {}, "Bid by bid"), h("span", { class: "aside small muted" }, "Findings, adjustments and the questions to send each vendor")), ...cards);
 }
 
 // ---------------------------------------------------------------- compliance
@@ -558,3 +578,4 @@ function renderDelivery(r, jobId, root) {
 }
 
 const RENDER = { "bid-leveling": renderBidLeveling, compliance: renderCompliance, "delivery-risk": renderDelivery };
+if (location.hash && $("#tab-" + location.hash.slice(1))) showTab(location.hash.slice(1));
