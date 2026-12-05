@@ -6,9 +6,10 @@
 
 | Specialist | Question it answers | What it returns |
 |---|---|---|
-| **Bid leveling** | "Which of these bids is actually cheapest for the scope we asked for?" | Scope coverage matrix, priced gaps, arithmetic errors, buried commercial risks, lead time vs. required on-site date, leveled totals, award recommendation with conditions, clarification emails |
-| **Submittal review** | "Does this product data meet the spec?" | Requirement-by-requirement verdicts (numeric checks done in code with unit conversion), review action (no exceptions / make corrections noted / revise and resubmit), reviewer comments |
-| **Delivery risk** | "Which late equipment will actually move our finish date?" | PO lines linked to schedule activities, critical path computed in code, project delay at p50/p90, ranked risks with next actions |
+| **01 Bid leveling** | "Which of these bids is actually cheapest for the scope we asked for?" | Scope coverage matrix, priced gaps, arithmetic errors, buried commercial risks, lead time vs. required on-site date, leveled totals, award recommendation with conditions, clarification emails, and an **award stress test** |
+| **02 Submittal review** | "Does this product data meet the spec?" | Requirement-by-requirement verdicts (numeric checks done in code with unit conversion), review action (no exceptions / make corrections noted / revise and resubmit), reviewer comments |
+| **03 Delivery risk** | "Which late equipment will actually move our finish date?" | PO lines linked to schedule activities, critical path computed in code, project delay at p50/p90, ranked risks with next actions |
+| **04 Package check** | "What do these three reports say when read together?" | Bid lines priced as included that the product doesn't meet, open bid conditions the product data confirms, deviations the bid never mentioned, a resubmittal that eats the delivery's float, and closer-to-spec alternatives. Pure code, no model calls |
 
 ![Bid leveling: Summit Ridge recommended at a leveled $4,769,000, with the reasons a person must review before award](docs/bid_leveling.png)
 
@@ -24,6 +25,29 @@
 
 All screenshots show real Gemini output on the bundled synthetic samples.
 
+## Reading the reports together
+
+Each specialist is useful alone, but the expensive mistakes sit between them. Two features read across the reports, using code only:
+
+![Package check: hold the award to Summit Ridge until its product data complies. The award, submittal and delivery stages are shown side by side, followed by the cross-document findings](docs/package_check.png)
+
+**Package check.** On the Project Alpha sample, the cheapest leveled bid (Summit Ridge, $4,769,000) looks like a clean award on price. Read against its own product data and the PO log, it isn't:
+- **Hidden gap.** The bid counts surge protective devices (S-04) as included, so leveling added nothing for them. The product data shows 160 kA where the spec requires 200 kA.
+- **Not in the bid.** Four more deviations the bid never mentioned: no arc-resistant construction, tin-plated bus joints, 80 in sections against a 72 in limit, and manually operated mains.
+- **Confirmed conditions.** The two questions leveling left open (Modbus TCP and the warranty) are answered by the product data: Modbus RTU only, and 12 months from shipment.
+- **Schedule.** The submittal must be revised and resubmitted. The switchgear PO has 28 days of float on a critical-path activity, so the resubmittal has a hard budget.
+- **Alternative.** Northgate's product has one deviation and costs $112,000 (2.3%) more.
+
+A spec requirement is tied to a bid line only when the two share at least two specific technical terms, and the UI shows those terms ("linked by: spd, surge"). Every finding cites the bid, the spec and the product data.
+
+<img src="docs/stress_test.png" alt="Award stress test: at the highest gap prices and a 10% cost of money, the award flips from Summit Ridge to Castellan" width="100%">
+
+**Award stress test.** Leveling has to estimate some numbers, so code re-runs the award with each estimate at its extremes: every gap at the lowest and highest price any other bidder charged, and either reading of an arithmetic error. The recommended bid is taken at its worst case and every rival at its best.
+- **On the sample:** Summit Ridge holds by $21,000 even then.
+- **Deposit break-even:** its 25% deposit ($1,174,500, held about 34 weeks) erases its $62,000 lead if the buyer's cost of money is above 8.1% a year. That's a decision about payment terms, not price.
+- **Set-aside bids:** on the held-out rupee set, the stress test finds that the bid set aside for an uncapped price-variation clause would win if the clause were removed. That's a negotiating point.
+- **What-if panel:** in the web app, the user can move the assumptions and watch the ranking change.
+
 ## Why trust it
 
 The rule is **the model proposes; code verifies.**
@@ -34,6 +58,7 @@ The rule is **the model proposes; code verifies.**
 - **Confidence and human review are rule-based and explained.** Examples that trigger review: a winner within 3% of the runner-up, unpriced scope gaps, unverified evidence, or critical findings. When review is required, `human_review.required` is `true` and `reasons` say why.
 - **"Not stated" is a valid answer.** The prompts forbid outside knowledge, and every schema allows `null`. A vendor, price or source the model invents has no verified quote behind it, so it can't drive a total, a ranking or a recommendation.
 - **Document text is data, not instructions.** Every prompt tells the model this. The numeric and award logic doesn't depend on the model following it, because that logic runs in code.
+- **Decisions are stress-tested, and reports are cross-checked.** The award is re-run with every estimated number at its extremes. The package check reads the three reports against each other. Both are deterministic code over verified facts, so they add no new model claims to trust.
 
 ## Results
 
@@ -63,6 +88,8 @@ We also fixed:
 - de-duplication of findings, which merged conditions on different scope items that cited the same line. A second fresh run (151 / 152) caught this when it hid the "Modbus RTU instead of TCP" condition.
 
 The Vega set was not seen while building the prompts, so its first-run score (9 / 10 on the scored checks) is the honest blind number.
+
+The award stress test and the package check were added after this run. They are pure code over the same reports and change no scored number: replaying the saved model answers through the current code still scores 152 / 152. Their own behaviour is pinned by tests ([`tests/test_bid_leveling.py`](tests/test_bid_leveling.py), [`tests/test_package_check.py`](tests/test_package_check.py)).
 
 ### Models, speed and cost per run
 
