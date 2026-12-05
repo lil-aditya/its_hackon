@@ -37,7 +37,7 @@
     <section id="tab-bid-leveling" class="tab">
       <div class="eyebrow"><b>01</b> · Commercial</div>
       <h1>Bid leveling</h1>
-      <p class="lede">Lines up every bid on the RFQ's scope, catches exclusions and buried terms, prices the gaps from the other bids, and recommends an award. Every figure links to the page it came from.</p>
+      <p class="lede">Lines up every bid on the RFQ's scope, catches exclusions and buried terms, prices the gaps from the other bids, and recommends an award. Then it stress-tests that award against every number it had to estimate. Every figure links to the page it came from.</p>
       <div class="card">
         <div class="inputs">
           <div class="drop" data-role="scope" data-multi="0"><div class="role">RFQ / scope document <span class="muted small">(optional)</span></div><div class="hint">PDF, Word, Excel or text. Without it, a common scope is built from the bids.</div><ul></ul></div>
@@ -121,7 +121,7 @@ uv run plumbline-mcp --http --port 8765    # streamable HTTP</div>
           <div class="table-wrap">
             <table>
               <tr><th>Tool</th><th>Returns</th></tr>
-              <tr><td class="mono">level_bids</td><td class="mono small">plumbline.bid_leveling/v1</td></tr>
+              <tr><td class="mono">level_bids</td><td class="mono small">plumbline.bid_leveling/v1, with stress_test</td></tr>
               <tr><td class="mono">check_submittal</td><td class="mono small">plumbline.spec_compliance/v1</td></tr>
               <tr><td class="mono">assess_delivery_risk</td><td class="mono small">plumbline.delivery_risk/v1</td></tr>
               <tr><td class="mono">read_source</td><td class="small">The text behind any citation</td></tr>
