@@ -201,3 +201,22 @@ def test_leveling_math_and_award():
     assert rec.human_review.required
     assert abs(rec.margin_to_runner_up_pct - 1.3) < 0.01
     assert rec.rationale == ["Summit Ridge Power has the lowest leveled total of $4,769,000."]
+
+
+def test_award_stress_test():
+    st = run().stress_test
+    assert st is not None and st.recommended_bid_id.startswith("bid-e")
+    by = {s.vendor.split()[0]: s for s in st.bids}
+    # gap plugs swing between the lowest and highest price any other bidder charged
+    assert (by["Summit"].low, by["Summit"].mid, by["Summit"].high) == (4_762_000, 4_769_000, 4_776_000)
+    # Castellan's arithmetic gap can go either way: stated total (low) or line-item sum (high)
+    assert by["Castellan"].low == 4_797_000
+    # Summit's worst case is still below Castellan's best case, so the award holds on price
+    assert st.holds_across_gap_prices is True
+    gap = next(c for c in st.checks if c.kind == "gap_prices")
+    assert gap.value == 21_000
+    # the 25% deposit (read from the verified quote) erases the $62,000 lead at about 8.1% a year
+    dep = next(c for c in st.checks if c.kind == "deposit_cost")
+    assert abs(dep.value - 8.07) < 0.01
+    # bids set aside for critical issues would not win even if the issue were fixed
+    assert all(c.holds for c in st.checks if c.kind == "critical_resolved")
