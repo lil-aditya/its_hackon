@@ -340,3 +340,51 @@ class DeliveryRiskReport(BaseModel):
     human_review: HumanReview
     run: RunInfo
 
+
+# --------------------------------------------------------------------------- package check (cross-specialist)
+
+
+class CrossFinding(BaseModel):
+    """A conflict found only by reading two specialists' outputs together."""
+    severity: Severity
+    kind: Literal["hidden_gap", "condition_confirmed", "unflagged_deviation", "resubmittal_float", "alternative", "consistent"]
+    title: str
+    detail: str
+    scope_id: str | None = None
+    req_ids: list[str] = Field(default_factory=list)
+    linked_by: list[str] = Field(default_factory=list, description="Technical terms shared by the bid line and the spec requirement")
+    citations: list[Citation] = Field(default_factory=list)
+
+
+class StageSummary(BaseModel):
+    stage: Literal["award", "submittal", "delivery"]
+    status: Literal["good", "warn", "serious", "crit", "neutral"]
+    headline: str
+    detail: str
+    citations: list[Citation] = Field(default_factory=list)
+
+
+class AlternativeOption(BaseModel):
+    vendor: str
+    leveled_total: float | None
+    delta_vs_recommended: float | None
+    delta_pct: float | None
+    eligible: bool
+    review_action: str | None = None
+    deviations: int | None = None
+
+
+class PackageCheckReport(BaseModel):
+    schema_version: Literal["plumbline.package_check/v1"] = "plumbline.package_check/v1"
+    package: str
+    vendor: str | None
+    currency: str
+    verdict: str
+    verdict_level: Literal["ready", "conditions", "hold"]
+    stages: list[StageSummary]
+    findings: list[CrossFinding]
+    alternatives: list[AlternativeOption] = Field(default_factory=list)
+    consistent_links: int = Field(0, description="Bid lines whose product data agrees with the bid")
+    stress_test: AwardStressTest | None = None
+    human_review: HumanReview
+    run: RunInfo | None = None
