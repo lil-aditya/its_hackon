@@ -217,11 +217,29 @@ $$("[data-sample]").forEach((b) => b.addEventListener("click", () => {
 
 // ---------------------------------------------------------------- run & poll
 $$("[data-run]").forEach((b) => b.addEventListener("click", () => run(b.dataset.run, b)));
+let packageSrc = "sample";
+let submittalJobs = [];
+$$("#package-src button").forEach((b) => b.addEventListener("click", () => {
+  packageSrc = b.dataset.src;
+  $$("#package-src button").forEach((x) => x.classList.toggle("on", x === b));
+  const have = ["bid-leveling", "compliance", "delivery-risk"].filter((t) => currentJob[t]).length;
+  $("#package-note").textContent = packageSrc === "sample"
+    ? "Runs all three specialists on the sample: 5 bids + RFQ, 2 submittals, schedule + 7 POs."
+    : `Cross-checks the reports you ran in tabs 01–03: ${have} of 3 ready${submittalJobs.length > 1 ? `, ${submittalJobs.length} submittal reviews` : ""}.`;
+}));
 
 async function run(tab, btn) {
   const fd = new FormData();
   const f = files[tab] || {};
-  if (samples[tab]) fd.append("sample", samples[tab] === "default" ? "default" : samples[tab]);
+  if (tab === "package") {
+    if (packageSrc === "sample") fd.append("sample", "default");
+    else {
+      if (!currentJob["bid-leveling"]) return flash(tab, "Run 01 Bid leveling first, or cross-check the Project Alpha sample.");
+      fd.append("bid_job", currentJob["bid-leveling"].id);
+      fd.append("submittal_jobs", submittalJobs.join(","));
+      if (currentJob["delivery-risk"]) fd.append("delivery_job", currentJob["delivery-risk"].id);
+    }
+  } else if (samples[tab]) fd.append("sample", samples[tab] === "default" ? "default" : samples[tab]);
   else {
     for (const [role, list] of Object.entries(f)) for (const file of list) fd.append(role, file);
     if (!Object.keys(f).length) return flash(tab, "Add files or load the sample first.");
@@ -245,6 +263,7 @@ async function run(tab, btn) {
       if (j.status === "done") {
         status.replaceChildren(stepsCard(j.steps));
         currentJob[tab] = { id: jobId, result: j.result };
+        if (tab === "compliance") submittalJobs = [...submittalJobs.filter((x) => x !== jobId), jobId].slice(-3);
         RENDER[tab](j.result, jobId, results);
         break;
       }
@@ -664,5 +683,71 @@ function renderDelivery(r, jobId, root) {
   root.replaceChildren(stats, h("div", { class: "card" }, humanBanner(r.human_review)), chartCard, h("div", { class: "card" }, h("h2", {}, "Ranked by impact on completion"), ...cards), runInfo(r.run, r));
 }
 
-const RENDER = { "bid-leveling": renderBidLeveling, compliance: renderCompliance, "delivery-risk": renderDelivery };
+// ---------------------------------------------------------------- package check
+const REVIEW = {
+  no_exceptions_taken: ["s-good", "check", "No exceptions taken"], make_corrections_noted: ["s-warn", "alert", "Make corrections noted"],
+  revise_and_resubmit: ["s-crit", "x", "Revise and resubmit"], rejected: ["s-crit", "octagon", "Rejected"],
+};
+function renderPackage(r, jobId, root) {
+  const cur = r.currency;
+  const LEVEL = { hold: ["s-crit", "Hold award"], conditions: ["s-warn", "Conditional"], ready: ["s-good", "Ready"] };
+  const [lcls, ltxt] = LEVEL[r.verdict_level];
+  const head = h("div", { class: "card" }, h("div", { class: "verdict" },
+    h("span", { class: `stamp ${lcls}`, style: "background:none", text: ltxt }),
+    h("div", {},
+      h("div", { class: "tagline", text: r.package }),
+      h("div", { style: "font-family:var(--display);font-size:26px;font-weight:600;line-height:1.2;margin-top:4px", text: r.verdict }),
+      r.human_review.reasons.length ? h("ul", { class: "reasons" }, ...r.human_review.reasons.map((x) => h("li", { text: x }))) : null)));
+
+  const STAGE = { award: ["01", "Award"], submittal: ["02", "Submittal"], delivery: ["03", "Delivery"] };
+  const ST = { good: ["s-good", "check", "On track"], warn: ["s-warn", "alert", "Watch"], serious: ["s-serious", "alert", "At risk"],
+    crit: ["s-crit", "octagon", "Blocked"], neutral: ["s-neutral", "dash", "No data"] };
+  const stageEls = r.stages.map((s) => {
+    const [n, name] = STAGE[s.stage], [cls, ic, lab] = ST[s.status];
+    return h("div", { class: `stage st-${s.status}` },
+      h("div", { class: "head" }, h("span", { class: "tagline" }, `${n} · ${name}`), h("span", { class: `chip ${cls}` }, icon(ic), lab)),
+      h("div", { class: "headline", text: s.headline }), h("div", { class: "small muted", text: s.detail }),
+      s.citations.length ? h("div", { style: "margin-top:8px" }, ...cites(s.citations, jobId)) : null);
+  });
+  const arrow = () => h("div", { class: "arrow" }, icon("arrow"));
+  const pipeline = h("div", { class: "pipeline" }, stageEls[0], arrow(), stageEls[1], arrow(), stageEls[2]);
+
+  const KIND = { hidden_gap: "Hidden gap", condition_confirmed: "Confirmed", unflagged_deviation: "Not in bid",
+    resubmittal_float: "Schedule", alternative: "Alternative", consistent: "Consistent" };
+  const findings = h("div", { class: "card" },
+    h("div", { class: "section-head" }, h("h2", {}, "What the three reports show together"),
+      h("span", { class: "aside small muted", text: `${r.findings.length} cross-document findings · ${r.consistent_links} other spec lines agree with the bid` })),
+    ...(r.findings.length ? r.findings.map((f) => h("div", { class: "xfind" },
+      h("div", {}, chip(SEVERITY, f.severity), h("div", { class: "kind", text: KIND[f.kind] || f.kind })),
+      h("div", {},
+        h("div", { class: "title", text: f.title }),
+        h("div", { class: "detail", text: f.detail }),
+        h("div", { class: "meta" },
+          f.linked_by.length ? h("span", {}, "Linked by ", h("span", { class: "terms" }, ...f.linked_by.map((t) => h("span", { text: t })))) : null,
+          h("span", {}, ...cites(f.citations, jobId))))))
+      : [h("div", { class: "empty" }, r.stages.some((s) => s.status === "neutral")
+        ? "Nothing to cross-check yet for the missing stages. Run them in 02 and 03 with documents from the recommended vendor."
+        : "No conflicts between the bid, the product data and the delivery.")]));
+
+  const alts = r.alternatives.length ? h("div", { class: "card" },
+    h("div", { class: "section-head" }, h("h2", {}, "Other bidders with product data")),
+    h("div", { class: "table-wrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ...["Vendor", "Leveled total", "vs recommended", "Submittal review", "Deviations"].map((t, i) => h("th", { class: i === 1 || i === 2 || i === 4 ? "num" : "" }, t)))),
+      h("tbody", {}, ...r.alternatives.map((a) => h("tr", {},
+        h("td", {}, a.vendor, a.eligible ? null : h("span", { class: "chip s-crit", style: "margin-left:6px" }, icon("octagon"), "critical issue")),
+        h("td", { class: "num", text: money(a.leveled_total, cur) }),
+        h("td", { class: "num", text: a.delta_vs_recommended == null ? "n/a" : `${a.delta_vs_recommended > 0 ? "+" : ""}${money(a.delta_vs_recommended, cur)} (${a.delta_pct.toFixed(1)}%)` }),
+        h("td", {}, a.review_action ? chip(REVIEW, a.review_action) : "–"),
+        h("td", { class: "num", text: a.deviations == null ? "–" : String(a.deviations) }))))))) : null;
+
+  const st = r.stress_test;
+  const stress = st ? h("div", { class: "card" },
+    h("div", { class: "section-head" }, h("h2", {}, "Award stress test"), stressVerdictChip(st),
+      h("span", { class: "aside small muted" }, "Interactive version in 01 Bid leveling")),
+    h("div", { class: "verdict-line" }, h("div", { class: "v", text: st.verdict })), checksList(st)) : null;
+
+  root.replaceChildren(head, pipeline, findings, alts, stress, r.run ? runInfo(r.run, r) : null);
+}
+
+const RENDER = { "bid-leveling": renderBidLeveling, compliance: renderCompliance, "delivery-risk": renderDelivery, package: renderPackage };
 if (location.hash && $("#tab-" + location.hash.slice(1))) showTab(location.hash.slice(1));

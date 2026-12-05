@@ -20,6 +20,8 @@
         <button data-tab="compliance"><span class="n">02</span>Submittal review</button>
         <span class="sep" aria-hidden="true">/</span>
         <button data-tab="delivery-risk"><span class="n">03</span>Delivery risk</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button data-tab="package"><span class="n">04</span>Package check</button>
         <span class="gap"></span>
         <button data-tab="connect"><span class="n">MCP</span>Connect</button>
       </nav>
@@ -96,6 +98,25 @@
       <div class="results" data-results="delivery-risk"></div>
     </section>
 
+    <!-- ============ PACKAGE CHECK ============ -->
+    <section id="tab-package" class="tab hidden">
+      <div class="eyebrow"><b>04</b> · Cross-check</div>
+      <h1>Package check</h1>
+      <p class="lede">Reads the three reports for one package together and finds what none of them sees alone: bid lines priced as included that the product doesn't meet, open bid questions the product data answers, and a resubmittal that eats the delivery's float. Code only, no model calls; every finding cites both documents.</p>
+      <div class="card">
+        <div class="actions">
+          <button class="btn primary" data-run="package">Run package check</button>
+          <div class="seg" id="package-src" role="group" aria-label="Which reports to cross-check">
+            <button class="on" data-src="sample">Project Alpha sample</button>
+            <button data-src="mine">My results from 01–03</button>
+          </div>
+          <span class="muted small" id="package-note">Runs all three specialists on the sample: 5 bids + RFQ, 2 submittals, schedule + 7 POs.</span>
+        </div>
+      </div>
+      <div class="status" data-status="package"></div>
+      <div class="results" data-results="package"></div>
+    </section>
+
     <!-- ============ CONNECT ============ -->
     <section id="tab-connect" class="tab hidden">
       <div class="eyebrow"><b>MCP</b> · For agents</div>
@@ -124,10 +145,11 @@ uv run plumbline-mcp --http --port 8765    # streamable HTTP</div>
               <tr><td class="mono">level_bids</td><td class="mono small">plumbline.bid_leveling/v1, with stress_test</td></tr>
               <tr><td class="mono">check_submittal</td><td class="mono small">plumbline.spec_compliance/v1</td></tr>
               <tr><td class="mono">assess_delivery_risk</td><td class="mono small">plumbline.delivery_risk/v1</td></tr>
+              <tr><td class="mono">check_package</td><td class="mono small">plumbline.package_check/v1: the three reports, cross-checked</td></tr>
               <tr><td class="mono">read_source</td><td class="small">The text behind any citation</td></tr>
             </table>
           </div>
-          <p class="small muted" style="margin-top:12px">Every finding carries <span class="mono">citations[]</span> (file, locator, verbatim quote, <span class="mono">verified</span>) and a <span class="mono">confidence</span> in 0–1. Every report carries <span class="mono">human_review</span> and a <span class="mono">run</span> block with model, calls, tokens, cost and latency.</p>
+          <p class="small muted" style="margin-top:12px">Every finding carries <span class="mono">citations[]</span> (file, locator, verbatim quote, <span class="mono">verified</span>) and a <span class="mono">confidence</span> in 0–1. Every report carries <span class="mono">human_review</span> and a <span class="mono">run</span> block with model, calls, tokens, cost and latency. Reports chain: the JSON from 01–03 is the input to <span class="mono">check_package</span>.</p>
         </div>
       </div>
     </section>
