@@ -232,6 +232,76 @@ async def start_delivery_risk(
     return {"job_id": job.id}
 
 
+@app.post("/api/jobs/package")
+async def start_package(
+    sample: str | None = Form(None),
+    bid_job: str | None = Form(None),
+    submittal_jobs: str | None = Form(None),
+    delivery_job: str | None = Form(None),
+):
+    """Cross-check one package across the three specialists: either the Project Alpha sample (runs all three),
+    or the results of jobs already run in the other tabs."""
+    from .schemas import BidLevelingReport, ComplianceReport, DeliveryRiskReport, DocumentInfo
+    from .specialists.package_check import check_package
+
+    job = _new_job("package", "package_check")
+
+    def finish(bids, subs, dr):
+        rep = check_package(bids, subs, dr)
+        inputs: dict[str, DocumentInfo] = {}
+        for r in [bids, *subs, *([dr] if dr else [])]:
+            for d in r.run.inputs:
+                inputs.setdefault(d.file, d)
+        rep.run = job.tracker.run_info(list(inputs.values()))
+        n = len(rep.findings)
+        job.tracker.log(f"Cross-checked bids x submittal x delivery: {n} finding(s). {rep.verdict}")
+        rep.run.steps = list(job.tracker.steps)
+        return rep
+
+    if sample:
+        from .specialists.bid_leveling import level_bids
+        from .specialists.compliance import check_submittal
+        from .specialists.delivery_risk import assess_delivery_risk
+
+        b, c, d = SAMPLE_SETS["bid-leveling"], SAMPLE_SETS["compliance"], SAMPLE_SETS["delivery-risk"]
+        bid_paths = [_sample_path(job, x) for x in b["bids"]]
+        scope_path = _sample_path(job, b["scope"])
+        spec = _sample_path(job, c["spec"])
+        sub_sets = [[_sample_path(job, x) for x in c["submittals"]]] + [[_sample_path(job, x) for x in v] for v in c["alternates"].values()]
+        sched, po = _sample_path(job, d["schedule"]), _sample_path(job, d["pos"])
+        ups = [_sample_path(job, u) for u in d["updates"]]
+
+        async def go():
+            t = job.tracker
+            t.log("Running the three specialists on the same package: bids, product data, deliveries")
+            bids, dr, *subs = await asyncio.gather(
+                level_bids(bid_paths, scope_file=scope_path, tracker=t),
+                assess_delivery_risk(sched, po, ups, as_of=d["as_of"], project="Project Alpha", tracker=t),
+                *(check_submittal(spec, s, tracker=t) for s in sub_sets),
+            )
+            return finish(bids, subs, dr)
+    else:
+        def result_of(jid: str | None, kind: str):
+            j = JOBS.get(jid or "")
+            if j is None or j.kind != kind or j.status != "done":
+                return None
+            job.files.update(j.files)
+            return j.result
+
+        braw = result_of(bid_job, "bid-leveling")
+        if braw is None:
+            raise HTTPException(400, "Run bid leveling first (or use the sample)")
+        sraws = [r for r in (result_of(x.strip(), "compliance") for x in (submittal_jobs or "").split(",") if x.strip()) if r]
+        draw = result_of(delivery_job, "delivery-risk")
+
+        async def go():
+            return finish(BidLevelingReport.model_validate(braw), [ComplianceReport.model_validate(s) for s in sraws],
+                          DeliveryRiskReport.model_validate(draw) if draw else None)
+
+    _launch(job, go())
+    return {"job_id": job.id}
+
+
 @app.get("/api/jobs/{job_id}")
 def job_status(job_id: str):
     job = JOBS.get(job_id)
