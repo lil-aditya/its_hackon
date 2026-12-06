@@ -4,6 +4,8 @@
 
 **Track 03: Vertical Agents**. Students division.
 
+**Live demo: <https://plumbline-t2d8.onrender.com>.** No sign-up and no key needed. It replays saved real Gemini answers for the bundled samples. It's on a free server that sleeps when idle, so the first visit can take about a minute to wake up.
+
 | Specialist | Question it answers | What it returns |
 |---|---|---|
 | **01 Bid leveling** | "Which of these bids is actually cheapest for the scope we asked for?" | Scope coverage matrix, priced gaps, arithmetic errors, buried commercial risks, lead time vs. required on-site date, leveled totals, award recommendation with conditions, clarification emails, and an **award stress test** |
