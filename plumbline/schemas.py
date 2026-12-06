@@ -236,10 +236,11 @@ class BidLevelingReport(BaseModel):
     currency: str
     required_on_site: date | None = None
     scope_source: Literal["rfq", "derived_from_bids"]
-    scope: list[ScopeItem]
-    bids: list[LeveledBid]
+    # the answer first, so a person or an agent reading the JSON sees it before the long scope and bid lists
     recommendation: Recommendation
     stress_test: AwardStressTest | None = None
+    scope: list[ScopeItem]
+    bids: list[LeveledBid]
     run: RunInfo
 
 
@@ -287,10 +288,10 @@ class ComplianceReport(BaseModel):
     product_citation: Citation | None = None
     counts: dict[str, int]
     review_action: ReviewAction
-    results: list[RequirementResult]
-    reviewer_comments: list[str] = Field(default_factory=list)
     confidence: float = Field(ge=0, le=1)
     human_review: HumanReview
+    reviewer_comments: list[str] = Field(default_factory=list)
+    results: list[RequirementResult]
     run: RunInfo
 
 
@@ -335,9 +336,9 @@ class DeliveryRiskReport(BaseModel):
     baseline_finish: date | None
     projected_finish_p50: date | None
     projected_finish_p90: date | None
+    human_review: HumanReview
     items: list[DeliveryRiskItem]
     unlinked_po_lines: list[str] = Field(default_factory=list)
-    human_review: HumanReview
     run: RunInfo
 
 
