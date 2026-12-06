@@ -200,7 +200,8 @@ class Gemini:
                     path.unlink(missing_ok=True)
 
         if self.settings.replay_only:
-            raise LLMError(f"{purpose}: no cached answer and PLUMBLINE_REPLAY_ONLY is set")
+            raise LLMError(f"{purpose}: no saved answer for this input. Replay mode (PLUMBLINE_REPLAY_ONLY) only "
+                           "replays the bundled samples; set a Gemini API key to read other documents.")
 
         last_err: Exception | None = None
         # Busy / rate-limited models are transient on the free tier: if every model in the chain is

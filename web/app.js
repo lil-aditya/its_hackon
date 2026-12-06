@@ -173,6 +173,14 @@ fetch("/api/health").then((r) => r.json()).then((hc) => {
     ? `${hc.model}${hc.free_tier ? " · free tier" : ""}${hc.replay_only ? " · replay" : ""}`
     : "No Gemini key: add GEMINI_API_KEY to .env";
   if (!hc.key_configured && !hc.replay_only) $("#model-pill").classList.add("bad");
+  if (hc.replay_only) {
+    $("#demo-note .inner").replaceChildren(...[ // replaceChildren would print a null as the text "null"
+      h("b", {}, "Demo mode. "), "The bundled samples replay answers saved from a real Gemini run, so they are instant and free.",
+      hc.key_configured ? null : " Uploads are off here; to read your own documents, run Plumbline locally with a Gemini API key. ",
+      hc.key_configured ? null : h("a", { href: "https://github.com/lil-aditya/its_hackon", target: "_blank", rel: "noopener" }, "Code and setup"),
+    ].filter(Boolean));
+    $("#demo-note").classList.remove("hidden");
+  }
 }).catch(() => {});
 
 // ---------------------------------------------------------------- inputs

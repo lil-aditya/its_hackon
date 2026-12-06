@@ -132,6 +132,15 @@ async def _save_upload(job: Job, up: UploadFile) -> Path:
     return dest
 
 
+def _samples_only(sample: str | None) -> None:
+    """In replay mode without a key (the public demo), only the bundled samples have saved answers. Say so up front
+    instead of reading an uploaded file and failing at the first model call."""
+    s = get_settings()
+    if not sample and s.replay_only and not s.api_key:
+        raise HTTPException(400, "This demo replays saved answers for the bundled samples only, so uploads are off. "
+                                 "Click a 'Load sample' button, or run Plumbline locally with a Gemini API key to read your own documents.")
+
+
 def _sample_path(job: Job, rel: str) -> Path:
     p = SAMPLES / rel
     job.files[p.name] = p
@@ -166,6 +175,7 @@ async def start_bid_leveling(
 ):
     from .specialists.bid_leveling import level_bids
 
+    _samples_only(sample)
     job = _new_job("bid-leveling", "bid_leveling")
     if sample:
         s = SAMPLE_SETS["bid-leveling"]
@@ -188,6 +198,7 @@ async def start_compliance(
 ):
     from .specialists.compliance import check_submittal
 
+    _samples_only(sample)
     job = _new_job("compliance", "spec_compliance")
     if sample:
         s = SAMPLE_SETS["compliance"]
@@ -214,6 +225,7 @@ async def start_delivery_risk(
 ):
     from .specialists.delivery_risk import assess_delivery_risk
 
+    _samples_only(sample)
     job = _new_job("delivery-risk", "delivery_risk")
     if sample:
         s = SAMPLE_SETS["delivery-risk"]
