@@ -1,0 +1,18 @@
+# Render blueprint: the Plumbline web app as a free web service, in replay mode.
+# Replay mode answers the bundled samples from demo_cache/ (saved real Gemini answers), so no API key is
+# needed and nothing is billed. Never add GEMINI_API_KEY to a public deployment.
+services:
+  - type: web
+    name: plumbline
+    runtime: python
+    plan: free
+    buildCommand: pip install uv && uv sync --frozen
+    startCommand: .venv/bin/uvicorn plumbline.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: PLUMBLINE_REPLAY_ONLY
+        value: "1"
+      - key: PLUMBLINE_CACHE_DIR
+        value: demo_cache
