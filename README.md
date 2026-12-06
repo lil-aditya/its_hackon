@@ -182,6 +182,25 @@ Each tool returns JSON that matches a published output schema.
 uv run plumbline-mcp --http --port 8765      # endpoint: http://127.0.0.1:8765/mcp
 ```
 
+**Try the tools in a browser, with no API key.** Run this from the repo folder. It starts the official [MCP Inspector](https://github.com/modelcontextprotocol/inspector) on Plumbline in replay mode:
+
+```bash
+npx @modelcontextprotocol/inspector -e PLUMBLINE_REPLAY_ONLY=1 -e PLUMBLINE_CACHE_DIR=demo_cache uv run plumbline-mcp
+```
+
+Connect, open **Tools**, pick `level_bids`, and pass the sample paths:
+
+```json
+{"bid_files": ["samples/project_alpha/switchgear_bids/Bid_A_Northgate_Electrical_Supply.pdf",
+               "samples/project_alpha/switchgear_bids/Bid_B_Ridgeline_Switchgear.pdf",
+               "samples/project_alpha/switchgear_bids/Bid_C_Castellan_Power_Products.pdf",
+               "samples/project_alpha/switchgear_bids/Bid_D_Brightwater_Electric_BidForm.xlsx",
+               "samples/project_alpha/switchgear_bids/Bid_E_Summit_Ridge_Power.docx"],
+ "scope_file": "samples/project_alpha/switchgear_bids/RFQ-ALPHA-262300_480V_Switchgear.pdf"}
+```
+
+Each report puts its answer first: the recommendation, the `human_review` flag and the stress test, before the long scope and bid lists.
+
 ## Shared output format
 
 All three specialists use the same building blocks from [`plumbline/schemas.py`](plumbline/schemas.py), so an orchestrator can treat them the same way:
